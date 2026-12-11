@@ -342,17 +342,17 @@ export default function EventsCarousel() {
     <>
       <section
         aria-labelledby="academic-events-heading"
-        className="mb-16"
+        className="mb-14"
       >
         <h2
           id="academic-events-heading"
-          className="mb-6 font-sans text-2xl font-semibold leading-8 text-[var(--editorial-ink)]"
+          className="mb-5 font-sans text-[13px] font-medium text-[var(--editorial-muted)]"
         >
-          Academic Events &amp; Presentations
+          Academic events &amp; presentations
         </h2>
 
         <div
-          className="group relative max-w-[520px]"
+          className="group relative max-w-[600px]"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
@@ -375,7 +375,7 @@ export default function EventsCarousel() {
               type="button"
               onClick={previousSlide}
               aria-label="Show previous academic event"
-              className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-white transition-colors hover:bg-black/85 focus:outline-none focus:ring-2 focus:ring-white"
+              className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition-opacity md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 hover:bg-black/60 focus:outline-none focus:ring-2 focus:ring-white"
             >
               <ChevronLeft
                 className="h-5 w-5"
@@ -387,7 +387,7 @@ export default function EventsCarousel() {
               type="button"
               onClick={nextSlide}
               aria-label="Show next academic event"
-              className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-white transition-colors hover:bg-black/85 focus:outline-none focus:ring-2 focus:ring-white"
+              className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition-opacity md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 hover:bg-black/60 focus:outline-none focus:ring-2 focus:ring-white"
             >
               <ChevronRight
                 className="h-5 w-5"
@@ -398,14 +398,14 @@ export default function EventsCarousel() {
 
           <div
             aria-live="polite"
-            className="mt-4 flex items-start justify-between gap-6"
+            className="mt-3 flex items-start justify-between gap-6"
           >
             <div>
-              <h3 className="font-sans text-lg font-semibold leading-7 text-[var(--editorial-ink)]">
+              <h3 className="font-sans text-base font-medium leading-6 text-[var(--editorial-ink)]">
                 {currentEvent.title}
               </h3>
 
-              <p className="mt-1 font-sans text-[15px] leading-6 text-[var(--editorial-ink)]">
+              <p className="mt-0.5 font-sans text-sm leading-6 text-[var(--editorial-muted)]">
                 {currentEvent.activity}
               </p>
 
@@ -431,23 +431,23 @@ export default function EventsCarousel() {
 
       <section
         aria-labelledby="community-events-heading"
-        className="mb-16"
+        className="mb-14"
       >
-        <div className="mb-6">
+        <div className="mb-5">
           <h2
             id="community-events-heading"
-            className="font-sans text-2xl font-semibold leading-8 text-[var(--editorial-ink)]"
+            className="font-sans text-[13px] font-medium text-[var(--editorial-muted)]"
           >
-            Community Engagement
+            Community engagement
           </h2>
 
-          <p className="mt-2 max-w-2xl font-sans text-[15px] leading-6 text-[var(--editorial-muted)]">
+          <p className="mt-1 max-w-2xl font-sans text-sm leading-6 text-[var(--editorial-muted)]">
             Selected educational, civic, and community
             initiatives.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
           {visibleCommunityEvents.map((event) => (
             <article key={event.image}>
               <div className="relative aspect-[4/3] overflow-hidden bg-black/5 dark:bg-white/5">
@@ -460,11 +460,11 @@ export default function EventsCarousel() {
                 />
               </div>
 
-              <h3 className="mt-3 font-sans text-base font-semibold leading-6 text-[var(--editorial-ink)]">
+              <h3 className="mt-2.5 font-sans text-[15px] font-medium leading-6 text-[var(--editorial-ink)]">
                 {event.title}
               </h3>
 
-              <p className="mt-1 font-sans text-[14px] leading-5 text-[var(--editorial-ink)]">
+              <p className="mt-0.5 font-sans text-[13px] leading-5 text-[var(--editorial-muted)]">
                 {event.activity}
               </p>
 
@@ -481,14 +481,14 @@ export default function EventsCarousel() {
           ))}
         </div>
 
-        <div className="mt-8">
+        <div className="mt-6">
           <button
             type="button"
             onClick={() =>
               setShowAllCommunity((current) => !current)
             }
             aria-expanded={showAllCommunity}
-            className="font-sans text-sm font-medium text-[var(--editorial-accent)] underline decoration-[var(--editorial-accent)]/40 underline-offset-4 transition-opacity hover:opacity-70"
+            className="font-sans text-sm text-[var(--editorial-accent)] underline decoration-[var(--editorial-accent)]/30 underline-offset-4 transition-opacity hover:opacity-70"
           >
             {showAllCommunity
               ? "Show fewer community events ↑"

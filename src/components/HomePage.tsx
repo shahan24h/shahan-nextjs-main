@@ -4,6 +4,8 @@ import Link from "next/link";
 import { FaEnvelope, FaFileAlt, FaGithub, FaLinkedin } from "react-icons/fa";
 import { SiGooglescholar } from "react-icons/si";
 
+/* ─── Content ─────────────────────────────────────────────── */
+
 const profileLinks = [
   { label: "Contact", href: "/contact", Icon: FaEnvelope, external: false },
   {
@@ -17,8 +19,39 @@ const profileLinks = [
   { label: "Resume", href: "/resume", Icon: FaFileAlt, external: false },
 ];
 
-const iconLinkClass =
-  "text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-accent)]";
+const conferencePapers = [
+  {
+    title:
+      "Reddit Community Interventions and Cross-Platform Response: Migration and Policy-Response Discourse on Voat",
+    status: "Presented at",
+    venue: "IDeaS 2026",
+    venueHref: "https://www.cmu.edu/ideas-social-cybersecurity/events/ideas-conferences/index.html",
+    details: "Carnegie Mellon University · October 12–14, 2026",
+    preprint: "https://arxiv.org/abs/2609.05704",
+  },
+  {
+    title:
+      "Threat Amplified, Blame Restrained: LLM-Assisted Media Framing Analysis of the 2026 Bangladesh Measles Outbreak",
+    status: "Accepted at",
+    venue: "CSS 2026",
+    venueHref: "https://computationalsocialscience.org/conferences/css-2026-santa-fe/",
+    details:
+      "Santa Fe, New Mexico · October 29–November 1, 2026 · Not presented due to a scheduling conflict",
+    preprint: "https://arxiv.org/abs/2609.28362",
+  },
+];
+
+const workingPapers = [
+  {
+    title:
+      "Reddit Community Interventions and Cross-Platform Response: Migration and Policy-Response Discourse on Voat",
+    note: "Full paper in progress · Extended version of the IDeaS 2026 paper",
+  },
+  {
+    title: "How AI CEOs Talk About the Future: Stance in Public Predictions on AI",
+    note: "Working paper · In progress",
+  },
+];
 
 const focusAreas = [
   "Computational Social Science",
@@ -37,8 +70,7 @@ const studies = [
     href: "/project/bec-adversarial-dashboard",
   },
   {
-    title:
-      "Robustness of Phishing Detection Under Adversarial Unicode Obfuscation",
+    title: "Robustness of Phishing Detection Under Adversarial Unicode Obfuscation",
     meta: "2026 · 99.8% accuracy",
     desc: "An evaluation of a TF-IDF and logistic regression classifier's robustness to adversarially obfuscated phishing emails at test time.",
     href: "/project/phishing-robustness-dashboard",
@@ -73,39 +105,39 @@ const researchPublications = [
   },
 ];
 
-const linkClass =
-  "text-[var(--editorial-accent)] underline decoration-[var(--editorial-accent)]/40 underline-offset-4 transition-opacity hover:opacity-70";
+/* ─── Minimal type scale ──────────────────────────────────── */
 
-const featureSettings =
-  "[font-feature-settings:'cv02','cv03','cv04','cv11']";
+const ff = "font-sans [font-feature-settings:'cv02','cv03','cv04','cv11']";
+const ink = "text-[var(--editorial-ink)]";
+const muted = "text-[var(--editorial-muted)]";
+
+const sectionClass = "mb-14";
+const headingClass = `${ff} mb-5 text-[13px] font-medium ${muted}`;
+const itemTitle = `${ff} text-base font-medium leading-6 [text-wrap:pretty] ${ink}`;
+const itemMeta = `${ff} mt-0.5 text-sm leading-6 ${muted}`;
+const bodyText = `${ff} text-base leading-7 ${ink}`;
+const linkClass =
+  "text-[var(--editorial-accent)] underline decoration-[var(--editorial-accent)]/30 underline-offset-4 transition-opacity hover:opacity-70";
+const iconLinkClass = `${muted} transition-colors hover:text-[var(--editorial-accent)]`;
 
 const HomePage = () => {
   return (
     <div className="min-h-screen bg-[var(--editorial-bg)]">
-      <div className="mx-auto max-w-[800px] px-5 pb-16 pt-14 md:px-0">
-        <h1
-          className={`mb-1 font-sans text-[32px] font-bold leading-[40px] text-[var(--editorial-ink)] ${featureSettings}`}
-        >
-          Shahan Ahmed
-        </h1>
-
-        <p
-          className={`font-sans text-[13px] font-medium uppercase tracking-[0.08em] text-[var(--editorial-muted)] ${featureSettings}`}
-        >
-          Computational Social Science &middot; Data-Centric AI and World Models
-&middot; Complex Systems
-        </p>
-      </div>
-
-      <main className="mx-auto max-w-[800px] px-5 pb-24 md:px-0">
-        <section id="about" className="mb-16">
-          <p
-            className={`mb-6 font-sans text-xl leading-8 text-[var(--editorial-ink)] ${featureSettings}`}
-          >
-            My research draws on sociology, political science, computational social science, and social network analysis to study complex social systems and public policy. I am increasingly focused on integrating data from multiple sources to develop multidimensional datasets for world models.
+      <main className="mx-auto w-full max-w-[880px] px-6 pb-24 pt-16 md:px-10">
+        {/* Intro */}
+        <section id="about" className={sectionClass}>
+          <h1 className={`${ff} text-2xl font-semibold ${ink}`}>Shahan Ahmed</h1>
+          <p className={`${ff} mt-1 text-sm ${muted}`}>
+            Computational Social Science · Data-Centric AI and World Models · Complex Systems
           </p>
 
-          <div className="flex flex-wrap items-center gap-5">
+          <p className={`${bodyText} mt-8 text-[17px]`}>
+            My research draws on sociology, political science, computational social science, and social
+            network analysis to study complex social systems and public policy. I am increasingly focused
+            on integrating data from multiple sources to develop multidimensional datasets for world models.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-5">
             {profileLinks.map(({ label, href, Icon, external }) =>
               external ? (
                 <a
@@ -117,251 +149,133 @@ const HomePage = () => {
                   title={label}
                   className={iconLinkClass}
                 >
-                  <Icon className="h-[22px] w-[22px]" />
+                  <Icon className="h-5 w-5" />
                 </a>
               ) : (
                 <Link key={label} href={href} aria-label={label} title={label} className={iconLinkClass}>
-                  <Icon className="h-[22px] w-[22px]" />
+                  <Icon className="h-5 w-5" />
                 </Link>
               )
             )}
           </div>
-
-          <section className="mt-10 border-t border-[var(--editorial-border)] pt-10 font-sans">
-            <h2
-              className={`mb-7 !font-sans text-sm font-semibold uppercase tracking-[0.18em] text-[var(--editorial-muted)] ${featureSettings}`}
-            >
-              Upcoming Conference Presentations
-            </h2>
-
-            <div className="space-y-9">
-              <article>
-                <h3
-                  className={`max-w-5xl font-sans text-lg font-medium leading-7 text-[var(--editorial-ink)] ${featureSettings}`}
-                >
-                  Reddit Community Interventions and Cross-Platform Response:
-                  Migration and Policy-Response Discourse on Voat
-                </h3>
-
-                <p
-                  className={`mt-2 font-sans text-base leading-7 text-[var(--editorial-muted)] ${featureSettings}`}
-                >
-                  Accepted at{" "}
-                  <a
-                    href="https://www.cmu.edu/ideas-social-cybersecurity/events/ideas-conferences/index.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkClass}
-                  >
-                    IDeaS 2026
-                  </a>{" "}
-                  · Carnegie Mellon University · October 12–14, 2026
-                </p>
-
-                <a
-                  href="https://arxiv.org/abs/2609.05704"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`mt-2 inline-block font-sans text-base ${linkClass} ${featureSettings}`}
-                >
-                  Preprint →
-                </a>
-              </article>
-
-              <article>
-                <h3
-                  className={`max-w-5xl font-sans text-lg font-medium leading-7 text-[var(--editorial-ink)] ${featureSettings}`}
-                >
-                  Threat Amplified, Blame Restrained: LLM-Assisted Media Framing
-                  Analysis of the 2026 Bangladesh Measles Outbreak
-                </h3>
-
-                <p
-                  className={`mt-2 font-sans text-base leading-7 text-[var(--editorial-muted)] ${featureSettings}`}
-                >
-                  Accepted at{" "}
-                  <a
-                    href="https://computationalsocialscience.org/conferences/css-2026-santa-fe/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkClass}
-                  >
-                    CSS 2026
-                  </a>{" "}
-                  · Santa Fe, New Mexico · October 29–November 1, 2026
-                </p>
-
-                <a
-                  href="https://arxiv.org/abs/2609.28362"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`mt-2 inline-block font-sans text-base ${linkClass} ${featureSettings}`}
-                >
-                  Preprint →
-                </a>
-              </article>
-            </div>
-          </section>
         </section>
 
-        <hr className="mb-16 border-t border-[var(--editorial-border)]" />
+        {/* Conference papers */}
+        <section className={sectionClass}>
+          <h2 className={headingClass}>Conference papers</h2>
+          <div className="space-y-6">
+            {conferencePapers.map((paper) => (
+              <article key={paper.title}>
+                <h3 className={itemTitle}>{paper.title}</h3>
+                <p className={itemMeta}>
+                  {paper.status}{" "}
+                  <a href={paper.venueHref} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    {paper.venue}
+                  </a>{" "}
+                  · {paper.details}
+                </p>
+                <a
+                  href={paper.preprint}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${ff} mt-0.5 inline-block text-sm ${linkClass}`}
+                >
+                  Preprint →
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
 
-        <section className="mb-16">
-          <h2
-            className={`mb-6 font-sans text-2xl font-semibold leading-8 text-[var(--editorial-ink)] ${featureSettings}`}
-          >
-            Research Interests
-          </h2>
+        {/* Working papers */}
+        <section className={sectionClass}>
+          <h2 className={headingClass}>Current working papers</h2>
+          <div className="space-y-5">
+            {workingPapers.map((paper) => (
+              <article key={paper.title}>
+                <h3 className={itemTitle}>{paper.title}</h3>
+                <p className={itemMeta}>{paper.note}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-          <ul className="flex flex-col gap-2">
+        {/* Research interests */}
+        <section className={sectionClass}>
+          <h2 className={headingClass}>Research interests</h2>
+          <ul className="space-y-1.5">
             {focusAreas.map((area) => (
-              <li
-                key={area}
-                className={`flex items-start font-sans text-lg leading-7 text-[var(--editorial-ink)] ${featureSettings}`}
-              >
-                <span className="mr-3 text-[var(--editorial-ink)]">
-                  &bull;
-                </span>
-                <span>{area}</span>
+              <li key={area} className={bodyText}>
+                {area}
               </li>
             ))}
           </ul>
         </section>
 
-        <hr className="mb-16 border-t border-[var(--editorial-border)]" />
-
-        <section id="research" className="mb-16">
-          <h2
-            className={`mb-6 font-sans text-2xl font-semibold leading-8 text-[var(--editorial-ink)] ${featureSettings}`}
-          >
-            some recent projects
-          </h2>
-
-          <div className="flex flex-col gap-10">
+        {/* Recent projects */}
+        <section id="research" className={sectionClass}>
+          <h2 className={headingClass}>Recent projects</h2>
+          <div className="space-y-7">
             {studies.map((study) => (
-              <div key={study.title}>
-                <h3
-                  className={`mb-1 font-sans text-xl font-bold text-[var(--editorial-ink)] ${featureSettings}`}
-                >
-                  {study.title}
-                </h3>
-
-                <div
-                  className={`mb-2.5 font-sans text-[13px] text-[var(--editorial-muted)] ${featureSettings}`}
-                >
-                  {study.meta}
-                </div>
-
-                <p
-                  className={`mb-2.5 font-sans text-lg leading-7 text-[var(--editorial-ink)] ${featureSettings}`}
-                >
-                  {study.desc}
-                </p>
-
-                <Link
-                  href={study.href}
-                  className={`font-sans text-[13px] ${linkClass} ${featureSettings}`}
-                >
-                  [View results]
+              <article key={study.title}>
+                <h3 className={itemTitle}>{study.title}</h3>
+                <p className={itemMeta}>{study.meta}</p>
+                <p className={`${ff} mt-1.5 text-[15px] leading-6 ${muted}`}>{study.desc}</p>
+                <Link href={study.href} className={`${ff} mt-1 inline-block text-sm ${linkClass}`}>
+                  View results →
                 </Link>
-              </div>
+              </article>
             ))}
           </div>
         </section>
 
-        <hr className="mb-16 border-t border-[var(--editorial-border)]" />
+        <EventsCarousel />
 
-	<EventsCarousel />
-
-	<hr className="mb-16 border-t border-[var(--editorial-border)]" />
-        <section id="projects" className="mb-16">
-          <h2
-            className={`mb-6 font-sans text-2xl font-semibold leading-8 text-[var(--editorial-ink)] ${featureSettings}`}
-          >
-            Ongoing Projects
-          </h2>
-
-          <ul className="flex flex-col">
+        {/* Ongoing projects */}
+        <section id="projects" className={sectionClass}>
+          <h2 className={headingClass}>Ongoing projects</h2>
+          <div className="space-y-5">
             {projects.map((project) => (
-              <li
-                key={project.name}
-                className="flex flex-col gap-2 border-b border-[var(--editorial-border)] py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
-              >
-                <span
-                  className={`font-sans text-lg leading-7 text-[var(--editorial-ink)] ${featureSettings}`}
-                >
-                  <b>{project.name}:</b> {project.desc}
-                </span>
-
+              <article key={project.name}>
+                <h3 className={itemTitle}>{project.name}</h3>
+                <p className={`${ff} mt-1 text-[15px] leading-6 ${muted}`}>{project.desc}</p>
                 {project.external ? (
                   <a
                     href={project.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`whitespace-nowrap font-sans text-[13px] ${linkClass} ${featureSettings}`}
+                    className={`${ff} mt-1 inline-block text-sm ${linkClass}`}
                   >
-                    [{project.label}]
+                    {project.label} →
                   </a>
                 ) : (
-                  <Link
-                    href={project.href}
-                    className={`whitespace-nowrap font-sans text-[13px] ${linkClass} ${featureSettings}`}
-                  >
-                    [{project.label}]
+                  <Link href={project.href} className={`${ff} mt-1 inline-block text-sm ${linkClass}`}>
+                    {project.label} →
                   </Link>
                 )}
-              </li>
+              </article>
             ))}
-          </ul>
+          </div>
         </section>
 
-        <hr className="mb-16 border-t border-[var(--editorial-border)]" />
-
-        <section id="publications" className="mb-16">
-          <h2
-            className={`mb-6 font-sans text-2xl font-semibold leading-8 text-[var(--editorial-ink)] ${featureSettings}`}
-          >
-            Publications &amp; Presentations
-          </h2>
-
-          <div className="flex flex-col gap-7">
+        {/* Publications */}
+        <section id="publications">
+          <h2 className={headingClass}>Publications &amp; presentations</h2>
+          <div className="space-y-6">
             {researchPublications.map((publication) => (
-              <article
-                key={publication.href}
-                className="border-l-2 border-[var(--editorial-ink)] pl-4"
-              >
-                <a
-                  href={publication.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`font-sans text-lg font-medium leading-7 text-[var(--editorial-ink)] underline decoration-[var(--editorial-accent)]/50 underline-offset-4 transition-opacity hover:opacity-70 ${featureSettings}`}
-                >
-                  {publication.title}
-                </a>
-
-                <p
-                  className={`mt-2 font-sans text-[15px] leading-6 text-[var(--editorial-ink)] ${featureSettings}`}
-                >
-                  {publication.authors}
+              <article key={publication.href}>
+                <h3 className={itemTitle}>{publication.title}</h3>
+                <p className={itemMeta}>
+                  {publication.authors} · {publication.venue}
                 </p>
-
-                <p
-                  className={`mt-1 font-sans text-[14px] leading-6 text-[var(--editorial-muted)] ${featureSettings}`}
-                >
-                  {publication.venue}
-                </p>
-
-                <p
-                  className={`mt-1 font-sans text-[13px] leading-5 text-[var(--editorial-muted)] ${featureSettings}`}
-                >
+                <p className={`${ff} text-sm leading-6 ${muted}`}>
                   {publication.type} · Faculty advisor: {publication.advisor}
                 </p>
-
                 <a
                   href={publication.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`mt-2 inline-block font-sans text-[13px] ${linkClass} ${featureSettings}`}
+                  className={`${ff} mt-0.5 inline-block text-sm ${linkClass}`}
                 >
                   View in Digital Commons →
                 </a>

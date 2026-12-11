@@ -50,26 +50,26 @@ const Header = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-[var(--editorial-border)] bg-[var(--editorial-header-bg)] backdrop-blur-md">
-        <nav className="mx-auto flex max-w-[1000px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 md:px-6">
+      <header className="sticky top-0 z-50 w-full bg-[var(--editorial-header-bg)] backdrop-blur-md">
+        <nav className="mx-auto flex w-full max-w-[880px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-5 md:px-10">
           <Link
             href="/"
-            className="font-serif text-lg font-bold text-[var(--editorial-ink)]"
+            className="font-sans text-[15px] font-semibold text-[var(--editorial-ink)]"
           >
             Shahan Ahmed
           </Link>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {NAV_ITEMS.map((item) => {
               const isActive = isHome && active === item.id;
               return (
                 <Link
                   key={item.id}
                   href={isHome ? `#${item.id}` : `/#${item.id}`}
-                  className={`border-b pb-1 font-sans text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
+                  className={`font-sans text-sm transition-colors ${
                     isActive
-                      ? 'border-[var(--editorial-ink)] text-[var(--editorial-ink)]'
-                      : 'border-transparent text-[var(--editorial-muted)] hover:text-[var(--editorial-ink)]'
+                      ? 'text-[var(--editorial-ink)]'
+                      : 'text-[var(--editorial-muted)] hover:text-[var(--editorial-ink)]'
                   }`}
                 >
                   {item.label}
@@ -78,7 +78,7 @@ const Header = () => {
             })}
             <Link
               href="/blog"
-              className={`font-sans text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
+              className={`font-sans text-sm transition-colors ${
                 pathname.startsWith('/blog')
                   ? 'text-[var(--editorial-ink)]'
                   : 'text-[var(--editorial-muted)] hover:text-[var(--editorial-ink)]'
@@ -88,7 +88,7 @@ const Header = () => {
             </Link>
             <Link
               href="/contact"
-              className={`font-sans text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
+              className={`font-sans text-sm transition-colors ${
                 pathname.startsWith('/contact')
                   ? 'text-[var(--editorial-ink)]'
                   : 'text-[var(--editorial-muted)] hover:text-[var(--editorial-ink)]'
@@ -98,17 +98,17 @@ const Header = () => {
             </Link>
 
             {!isLoading && isLogin ? (
-              <div className="flex items-center gap-x-4 border-l border-[var(--editorial-border)] pl-5">
+              <div className="flex items-center gap-x-4">
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-1.5 font-sans text-xs font-semibold uppercase tracking-[0.1em] text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-ink)]"
+                  className="flex items-center gap-1.5 font-sans text-sm text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-ink)]"
                 >
                   <LayoutDashboard size={14} />
                   Dashboard
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="flex items-center gap-1.5 font-sans text-xs font-semibold uppercase tracking-[0.1em] text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-ink)]"
+                  className="flex items-center gap-1.5 font-sans text-sm text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-ink)]"
                 >
                   <LogOut size={14} />
                   Logout
@@ -119,7 +119,7 @@ const Header = () => {
             <button
               onClick={toggleTheme}
               aria-label="Toggle dark mode"
-              className="rounded-full border border-[var(--editorial-border)] px-3.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.05em] text-[var(--editorial-ink)] transition-colors hover:border-[var(--editorial-ink)]"
+              className="font-sans text-sm text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-ink)]"
             >
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>

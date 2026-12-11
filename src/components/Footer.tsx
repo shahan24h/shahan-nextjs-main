@@ -4,12 +4,12 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full border-t border-[var(--editorial-border)] bg-[var(--editorial-bg)]">
-      <div className="mx-auto flex max-w-[1000px] flex-col items-center justify-between gap-4 px-5 py-12 opacity-80 md:flex-row md:px-6">
-        <p className="font-sans text-sm text-[var(--editorial-muted)]">
-          &copy; {currentYear} Shahan Ahmed. All rights reserved.
+    <footer className="w-full bg-[var(--editorial-bg)]">
+      <div className="mx-auto flex w-full max-w-[880px] flex-col items-start justify-between gap-3 px-6 pb-12 pt-6 md:flex-row md:items-center md:px-10">
+        <p className="font-sans text-[13px] text-[var(--editorial-muted)]">
+          &copy; {currentYear} Shahan Ahmed
         </p>
-        <div className="flex gap-x-6 font-sans text-xs font-semibold uppercase tracking-[0.05em]">
+        <div className="flex gap-x-5 font-sans text-[13px]">
           <a
             href="https://scholar.google.com/citations?hl=en&user=ROqm-4EAAAAJ"
             target="_blank"
