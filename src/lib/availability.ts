@@ -81,7 +81,7 @@ export const defaultAvailability: AvailabilityConfig = {
     // Format: "YYYY-MM-DD"
     // Example: "2025-12-25", "2026-01-01"
   ],
-  slotDuration: 30, // 30 minutes per appointment
+  slotDuration: 15, // 15 minutes per appointment
   minLeadTime: 24, // Must book at least 24 hours in advance
   maxAdvanceBooking: 60, // Can book up to 60 days in advance
   bufferBetweenSlots: 15, // 15 minutes buffer between appointments
@@ -244,7 +244,7 @@ export async function getAvailabilityConfig(): Promise<AvailabilityConfig> {
             { day: 6, available: false, slots: [] } // Saturday
           ],
           blackoutDates: [],
-          slotDuration: 30,
+          slotDuration: 15,
           minLeadTime: 24,
           maxAdvanceBooking: 60,
           bufferBetweenSlots: 15,

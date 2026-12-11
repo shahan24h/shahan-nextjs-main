@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
           { day: 6, available: false, slots: [] } // Saturday
         ],
         blackoutDates: [],
-        slotDuration: 30,
+        slotDuration: 15,
         minLeadTime: 24,
         maxAdvanceBooking: 60,
         bufferBetweenSlots: 15,
@@ -191,7 +191,7 @@ export async function PUT(request: NextRequest) {
       availability = new Availability({
         weeklySchedule,
         blackoutDates: blackoutDates || [],
-        slotDuration: slotDuration || 30,
+        slotDuration: slotDuration || 15,
         minLeadTime: minLeadTime || 24,
         maxAdvanceBooking: maxAdvanceBooking || 60,
         bufferBetweenSlots: bufferBetweenSlots || 15,

@@ -60,7 +60,7 @@ const availabilitySchema = new mongoose.Schema({
     required: true,
     min: 15,
     max: 120,
-    default: 30 // minutes
+    default: 15 // minutes
   },
   minLeadTime: {
     type: Number,
@@ -141,7 +141,7 @@ availabilitySchema.statics.getCurrent = async function() {
         { day: 6, available: false, slots: [] } // Saturday
       ],
       blackoutDates: [],
-      slotDuration: 30,
+      slotDuration: 15,
       minLeadTime: 24,
       maxAdvanceBooking: 60,
       bufferBetweenSlots: 15,
