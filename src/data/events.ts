@@ -10,12 +10,11 @@ export type EventItem = {
 
 export const academicEvents: EventItem[] = [
   {
-    image:
-      "/some-events/academic/csssa-2026-paper-acceptance.jpg",
-    title: "CSSSA 2026",
-    activity: "Paper accepted for presentation",
-    location: "Santa Fe, New Mexico",
-    date: "November 1, 2026",
+    image: "/some-events/academic/sicss-chicago-2026.jpg",
+    title: "SICSS-Chicago 2026",
+    activity: "Summer Institute in Computational Social Science",
+    location: "Chicago State University",
+    date: "July 13–23, 2026",
   },
   {
     image:

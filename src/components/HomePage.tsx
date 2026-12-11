@@ -43,11 +43,6 @@ const conferencePapers = [
 
 const workingPapers = [
   {
-    title:
-      "Reddit Community Interventions and Cross-Platform Response: Migration and Policy-Response Discourse on Voat",
-    note: "Full paper in progress · Extended version of the IDeaS 2026 paper",
-  },
-  {
     title: "How AI CEOs Talk About the Future: Stance in Public Predictions on AI",
     note: "Working paper · In progress",
   },
