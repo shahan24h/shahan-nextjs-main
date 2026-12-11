@@ -1,5 +1,5 @@
 "use client";
-import EventsCarousel from "@/components/EventsCarousel";
+import PhotoStack from "@/components/PhotoStack";
 import Link from "next/link";
 import { FaEnvelope, FaFileAlt, FaGithub, FaLinkedin } from "react-icons/fa";
 import { SiGooglescholar } from "react-icons/si";
@@ -111,7 +111,7 @@ const ff = "font-sans [font-feature-settings:'cv02','cv03','cv04','cv11']";
 const ink = "text-[var(--editorial-ink)]";
 const muted = "text-[var(--editorial-muted)]";
 
-const sectionClass = "mb-16";
+const sectionClass = "mb-16 scroll-mt-24";
 const headingClass = `${ff} mb-5 text-sm font-medium ${muted}`;
 const itemTitle = `${ff} text-base font-medium leading-7 md:text-lg [text-wrap:pretty] ${ink}`;
 const itemMeta = `${ff} mt-0.5 text-sm leading-6 md:text-[15px] ${muted}`;
@@ -161,7 +161,7 @@ const HomePage = () => {
         </section>
 
         {/* Conference papers */}
-        <section className={sectionClass}>
+        <section id="research" className={sectionClass}>
           <h2 className={headingClass}>Conference papers</h2>
           <div className="space-y-6">
             {conferencePapers.map((paper) => (
@@ -200,6 +200,9 @@ const HomePage = () => {
           </div>
         </section>
 
+        {/* Photos: one stack, click to browse all */}
+        <PhotoStack />
+
         {/* Research interests */}
         <section className={sectionClass}>
           <h2 className={headingClass}>Research interests</h2>
@@ -212,26 +215,8 @@ const HomePage = () => {
           </ul>
         </section>
 
-        {/* Recent projects */}
-        <section id="research" className={sectionClass}>
-          <h2 className={headingClass}>Recent projects</h2>
-          <div className="space-y-7">
-            {studies.map((study) => (
-              <article key={study.title}>
-                <h3 className={itemTitle}>{study.title}</h3>
-                <p className={itemMeta}>{study.meta}</p>
-                <p className={`${ff} mt-1.5 text-[15px] leading-6 md:text-base md:leading-7 ${muted}`}>{study.desc}</p>
-                <Link href={study.href} className={`${ff} mt-1 inline-block text-sm ${linkClass}`}>
-                  View results →
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
 
-        <EventsCarousel />
-
-        {/* Ongoing projects */}
+        {/* Projects: ongoing + recent */}
         <section id="projects" className={sectionClass}>
           <h2 className={headingClass}>Ongoing projects</h2>
           <div className="space-y-5">
@@ -256,10 +241,23 @@ const HomePage = () => {
               </article>
             ))}
           </div>
+          <h3 className={`${headingClass} mt-16`}>Recent projects</h3>
+          <div className="space-y-7">
+            {studies.map((study) => (
+              <article key={study.title}>
+                <h3 className={itemTitle}>{study.title}</h3>
+                <p className={itemMeta}>{study.meta}</p>
+                <p className={`${ff} mt-1.5 text-[15px] leading-6 md:text-base md:leading-7 ${muted}`}>{study.desc}</p>
+                <Link href={study.href} className={`${ff} mt-1 inline-block text-sm ${linkClass}`}>
+                  View results →
+                </Link>
+              </article>
+            ))}
+          </div>
         </section>
 
         {/* Publications */}
-        <section id="publications">
+        <section id="publications" className="scroll-mt-24">
           <h2 className={headingClass}>Publications &amp; presentations</h2>
           <div className="space-y-6">
             {researchPublications.map((publication) => (
