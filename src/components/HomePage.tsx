@@ -1,6 +1,24 @@
 "use client";
 import EventsCarousel from "@/components/EventsCarousel";
 import Link from "next/link";
+import { FaEnvelope, FaFileAlt, FaGithub, FaLinkedin } from "react-icons/fa";
+import { SiGooglescholar } from "react-icons/si";
+
+const profileLinks = [
+  { label: "Contact", href: "/contact", Icon: FaEnvelope, external: false },
+  {
+    label: "Google Scholar",
+    href: "https://scholar.google.com/citations?hl=en&user=ROqm-4EAAAAJ",
+    Icon: SiGooglescholar,
+    external: true,
+  },
+  { label: "GitHub", href: "https://github.com/shahan24h", Icon: FaGithub, external: true },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/shahan24h/", Icon: FaLinkedin, external: true },
+  { label: "Resume", href: "/resume", Icon: FaFileAlt, external: false },
+];
+
+const iconLinkClass =
+  "text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-accent)]";
 
 const focusAreas = [
   "Computational Social Science",
@@ -87,51 +105,26 @@ const HomePage = () => {
             My research draws on sociology, political science, computational social science, and social network analysis to study complex social systems and public policy. I am increasingly focused on integrating data from multiple sources to develop multidimensional datasets for world models.
           </p>
 
-          <div
-            className={`flex flex-wrap gap-x-4 gap-y-2 font-sans text-sm ${featureSettings}`}
-          >
-            <Link href="/contact" className={linkClass}>
-              Contact
-            </Link>
-
-            <span className="text-[var(--editorial-border)]">&bull;</span>
-
-            <a
-              href="https://scholar.google.com/citations?hl=en&user=ROqm-4EAAAAJ"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              Google Scholar
-            </a>
-
-            <span className="text-[var(--editorial-border)]">&bull;</span>
-
-            <a
-              href="https://github.com/shahan24h"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              GitHub
-            </a>
-
-            <span className="text-[var(--editorial-border)]">&bull;</span>
-
-            <a
-              href="https://www.linkedin.com/in/shahan24h/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              LinkedIn
-            </a>
-
-            <span className="text-[var(--editorial-border)]">&bull;</span>
-
-            <Link href="/resume" className={linkClass}>
-              Resume
-            </Link>
+          <div className="flex flex-wrap items-center gap-5">
+            {profileLinks.map(({ label, href, Icon, external }) =>
+              external ? (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className={iconLinkClass}
+                >
+                  <Icon className="h-[22px] w-[22px]" />
+                </a>
+              ) : (
+                <Link key={label} href={href} aria-label={label} title={label} className={iconLinkClass}>
+                  <Icon className="h-[22px] w-[22px]" />
+                </Link>
+              )
+            )}
           </div>
 
           <section className="mt-10 border-t border-[var(--editorial-border)] pt-10 font-sans">
