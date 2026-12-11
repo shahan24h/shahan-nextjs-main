@@ -54,7 +54,7 @@ const conferencePapers = [
 
 const workingPapers = [
   {
-    title: "How AI CEOs Talk About the Future: Stance in Public Predictions on AI",
+    title: "Forecasting AI: Stance Detection in Tech Leaders' Public Statements",
     note: "Working paper · In progress",
   },
 ];
@@ -66,27 +66,6 @@ const focusAreas = [
   "Healthcare & Public Health Analytics",
   "Data Infrastructure for Social Research",
   "Social and Information Networks",
-];
-
-const studies = [
-  {
-    title: "Social Engineering & Adversarial Obfuscation in BEC Attacks",
-    meta: "2026 · 95.4% detection accuracy",
-    desc: "A character-level classifier flagging Business Email Compromise attempts obfuscated with Unicode homoglyphs and zero-width characters.",
-    href: "/project/bec-adversarial-dashboard",
-  },
-  {
-    title: "Robustness of Phishing Detection Under Adversarial Unicode Obfuscation",
-    meta: "2026 · 99.8% accuracy",
-    desc: "An evaluation of a TF-IDF and logistic regression classifier's robustness to adversarially obfuscated phishing emails at test time.",
-    href: "/project/phishing-robustness-dashboard",
-  },
-  {
-    title: "OCR Text Classification: DistilBERT vs Longformer-DeBERTa",
-    meta: "2026 · Model Benchmarking",
-    desc: "A comparison of transformer architectures on OCR-extracted document classification by F1 score, latency, and memory footprint.",
-    href: "/project/ml-dashboard",
-  },
 ];
 
 const projects = [
@@ -122,13 +101,14 @@ const HomePage = () => {
         <section id="about" className={sectionClass}>
           <h1 className={`${ff} text-2xl font-semibold md:text-[32px] md:leading-10 ${ink}`}>Shahan Ahmed</h1>
           <p className={`${ff} mt-1 text-sm md:text-base ${muted}`}>
-            Computational Social Science · Data-Centric AI and World Models · Complex Systems
+            Computational Social Science · Healthcare · Demography · World Models · Complex Systems
           </p>
 
           <p className={`${ff} mt-8 max-w-[860px] text-[17px] leading-8 md:text-xl md:leading-9 ${ink}`}>
-            My research draws on sociology, political science, computational social science, and social
-            network analysis to study complex social systems and public policy. I am increasingly focused
-            on integrating data from multiple sources to develop multidimensional datasets for world models.
+            My research is in computational social science, drawing on sociology, political science,
+            and social network analysis to study complex social systems and public policy. I am
+            increasingly focused on integrating data from multiple sources to build multidimensional
+            datasets for world models.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-5">
@@ -210,7 +190,7 @@ const HomePage = () => {
         </section>
 
 
-        {/* Projects: ongoing + recent */}
+        {/* Ongoing projects (full list on /project) */}
         <section id="projects" className={sectionClass}>
           <h2 className={headingClass}>Ongoing projects</h2>
           <div className="space-y-5">
@@ -235,19 +215,9 @@ const HomePage = () => {
               </article>
             ))}
           </div>
-          <h3 className={`${headingClass} mt-16`}>Recent projects</h3>
-          <div className="space-y-7">
-            {studies.map((study) => (
-              <article key={study.title}>
-                <h3 className={itemTitle}>{study.title}</h3>
-                <p className={itemMeta}>{study.meta}</p>
-                <p className={`${ff} mt-1.5 text-[15px] leading-6 md:text-base md:leading-7 ${muted}`}>{study.desc}</p>
-                <Link href={study.href} className={`${ff} mt-1 inline-block text-sm ${linkClass}`}>
-                  View results →
-                </Link>
-              </article>
-            ))}
-          </div>
+          <Link href="/project" className={`${ff} mt-8 inline-block text-sm ${linkClass}`}>
+            See all projects →
+          </Link>
         </section>
       </main>
     </div>
