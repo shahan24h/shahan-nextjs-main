@@ -39,6 +39,17 @@ const conferencePapers = [
       "Santa Fe, New Mexico · October 29–November 1, 2026 · Not presented due to a scheduling conflict",
     preprint: "https://arxiv.org/abs/2609.28362",
   },
+  {
+    title:
+      "Individual and Contextual Determinants of Complete Infant Vaccination: A Comparative Study of Bangladesh and Pakistan Using the DHS, 2017–18",
+    status: "Poster presented at",
+    venue: "2024 Student Research Symposium",
+    venueHref: "https://digitalcommons.montclair.edu/student-research-symposium/2024/poster04/36/",
+    details:
+      "Montclair State University · Naomi Nguyen and Shahan Ahmed · Faculty advisor: Sangeeta Parashar",
+    preprint: "https://digitalcommons.montclair.edu/student-research-symposium/2024/poster04/36/",
+    linkLabel: "View in Digital Commons",
+  },
 ];
 
 const workingPapers = [
@@ -85,18 +96,6 @@ const projects = [
     href: "https://www.opendatabd.com",
     label: "Visit",
     external: true,
-  },
-];
-
-const researchPublications = [
-  {
-    title:
-      "Individual and Contextual Determinants of Complete Infant Vaccination: A Comparative Study of Bangladesh and Pakistan Using the DHS, 2017–18",
-    authors: "Naomi Nguyen and Shahan Ahmed",
-    venue: "2024 Student Research Symposium · Montclair State University",
-    type: "Poster presentation",
-    advisor: "Sangeeta Parashar",
-    href: "https://digitalcommons.montclair.edu/student-research-symposium/2024/poster04/36/",
   },
 ];
 
@@ -156,7 +155,7 @@ const HomePage = () => {
         </section>
 
         {/* Conference papers */}
-        <section id="research" className={sectionClass}>
+        <section id="publications" className={sectionClass}>
           <h2 className={headingClass}>Conference papers</h2>
           <div className="space-y-6">
             {conferencePapers.map((paper) => (
@@ -175,7 +174,7 @@ const HomePage = () => {
                   rel="noopener noreferrer"
                   className={`${ff} mt-0.5 inline-block text-sm ${linkClass}`}
                 >
-                  Preprint →
+                  {"linkLabel" in paper ? paper.linkLabel : "Preprint"} →
                 </a>
               </article>
             ))}
@@ -184,7 +183,7 @@ const HomePage = () => {
 
         {/* Working papers */}
         <section className={sectionClass}>
-          <h2 className={headingClass}>Current working papers</h2>
+          <h2 className={headingClass}>Current working projects</h2>
           <div className="space-y-5">
             {workingPapers.map((paper) => (
               <article key={paper.title}>
@@ -199,7 +198,7 @@ const HomePage = () => {
         <PhotoStack />
 
         {/* Research interests */}
-        <section className={sectionClass}>
+        <section id="research" className={sectionClass}>
           <h2 className={headingClass}>Research interests</h2>
           <ul className="space-y-1.5">
             {focusAreas.map((area) => (
@@ -246,32 +245,6 @@ const HomePage = () => {
                 <Link href={study.href} className={`${ff} mt-1 inline-block text-sm ${linkClass}`}>
                   View results →
                 </Link>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Publications */}
-        <section id="publications" className="scroll-mt-24">
-          <h2 className={headingClass}>Publications &amp; presentations</h2>
-          <div className="space-y-6">
-            {researchPublications.map((publication) => (
-              <article key={publication.href}>
-                <h3 className={itemTitle}>{publication.title}</h3>
-                <p className={itemMeta}>
-                  {publication.authors} · {publication.venue}
-                </p>
-                <p className={`${ff} text-sm leading-6 ${muted}`}>
-                  {publication.type} · Faculty advisor: {publication.advisor}
-                </p>
-                <a
-                  href={publication.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${ff} mt-0.5 inline-block text-sm ${linkClass}`}
-                >
-                  View in Digital Commons →
-                </a>
               </article>
             ))}
           </div>
