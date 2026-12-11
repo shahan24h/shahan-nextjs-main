@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Calendar, CircleChevronRight, Clock, Search, Tag } from 'lucide-react';
+import { ArrowRight, BookOpen, CircleChevronRight, Clock, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import { getAllBlogPosts, getAllBlogTags } from '@/data/blogPosts';
 
@@ -131,77 +131,6 @@ export default async function BlogPage({
           </aside>
         </div>
 
-        {/* Participation section */}
-        <section className="mt-14 border-y border-[#d8d4cc] py-10">
-          <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#6b6b6b]">
-                Participation & Collaborations
-              </p>
-              <h2 className="mt-2 font-serif text-4xl font-normal leading-tight text-[#031b35]">
-                Conferences, meetings, and active research work
-              </h2>
-            </div>
-            <p className="max-w-md text-sm leading-6 text-[#34475a]">
-              A running record of academic programs, public presentations, and collaborative research initiatives.
-            </p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            <div className="bg-white p-6 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#6b6b6b]">Upcoming</p>
-              <div className="mt-5 border-l-2 border-[#a00034] pl-4">
-                <h3 className="font-serif text-2xl font-normal leading-tight text-[#a00034]">
-                  SICSS Chicago 2026
-                </h3>
-                <p className="mt-2 text-sm font-semibold text-[#031b35]">
-                  Participant · Chicago State University · July 2026
-                </p>
-                <p className="mt-2 text-sm leading-6 text-[#34475a]">
-                  Summer Institute in Computational Social Science focused on computational methods, networks, text, and social data.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-white p-6 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#6b6b6b]">Ongoing</p>
-              <div className="mt-5 space-y-6">
-                <div className="border-l-2 border-[#a00034] pl-4">
-                  <h3 className="font-serif text-2xl font-normal leading-tight text-[#a00034]">
-                    Community Livelihood Risk Survey
-                  </h3>
-                  <p className="mt-2 text-sm font-semibold text-[#031b35]">
-                    PI / Research Lead · NGO-supported survey project
-                  </p>
-                </div>
-                <div className="border-l-2 border-[#a00034] pl-4">
-                  <h3 className="font-serif text-2xl font-normal leading-tight text-[#a00034]">
-                    OpenDataBD
-                  </h3>
-                  <p className="mt-2 text-sm font-semibold text-[#031b35]">
-                    Founder / Research Data Platform · Open data initiative
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white p-6 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#6b6b6b]">Past</p>
-              <div className="mt-5 border-l-2 border-[#a00034] pl-4">
-                <h3 className="font-serif text-2xl font-normal leading-tight text-[#a00034]">
-                  MSU Student Research Symposium
-                </h3>
-                <p className="mt-2 text-sm font-semibold text-[#031b35]">
-                  Poster presentation · DHS vaccination coverage analysis
-                </p>
-                <p className="mt-2 text-sm leading-6 text-[#34475a]">
-                  Presented survey-based public health analysis using Demographic and Health Survey data.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* Topic filters */}
         {allTags.length > 0 && (
           <div className="mt-14 border-y border-[#d8d4cc] py-5">
@@ -256,50 +185,34 @@ export default async function BlogPage({
               <p className="mt-2 text-[#34475a]">Try a different topic or view all articles.</p>
             </div>
           ) : (
-            <div className="divide-y divide-[#d8d4cc] border-y border-[#d8d4cc]">
+            <ul className="divide-y divide-[#e4e0d7] border-y border-[#d8d4cc] bg-white/60">
               {filtered.map((post) => (
-                <Link
-                  key={post._id}
-                  href={`/blog/${post.slug}`}
-                  className="group grid gap-5 py-8 transition-colors hover:bg-white/70 md:grid-cols-[8rem_1fr_auto] md:px-5"
-                >
-                  <div className="text-sm font-semibold text-[#34475a]">
-                    <span className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4" />
-                      {format(new Date(post.publishDate || post.createdAt), 'MMM d, yyyy')}
-                    </span>
-                    <span className="mt-2 flex items-center gap-2 text-xs text-[#6b6b6b]">
-                      <Clock className="h-3.5 w-3.5" />
-                      {getReadTime(post.content)} min read
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="font-serif text-3xl font-normal leading-tight text-[#a00034] transition-colors group-hover:text-[#6e0024]">
+                <li key={post._id}>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="group flex items-baseline gap-4 px-3 py-4 transition-colors hover:bg-white md:gap-6 md:px-5"
+                  >
+                    <time
+                      dateTime={post.publishDate || post.createdAt}
+                      className="w-20 shrink-0 text-sm font-semibold tabular-nums text-[#6b6b6b] md:w-24"
+                    >
+                      {format(new Date(post.publishDate || post.createdAt), 'MMM yyyy')}
+                    </time>
+                    <span className="min-w-0 flex-1 truncate font-serif text-lg text-[#031b35] transition-colors group-hover:text-[#a00034] md:text-xl">
                       {getDisplayTitle(post.title)}
-                    </h3>
-                    <p className="mt-3 max-w-3xl text-base leading-7 text-[#031b35]">
-                      {post.excerpt}
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {post.tags.map((t) => (
-                        <span key={t} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#34475a] ring-1 ring-[#d8d4cc]">
-                          <Tag className="h-3 w-3" />
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex items-start md:justify-end">
-                    <span className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.16em] text-[#031b35] group-hover:text-[#a00034]">
-                      Read
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
-                  </div>
-                </Link>
+                    <span
+                      aria-hidden="true"
+                      className="hidden flex-1 translate-y-[-0.3rem] border-b border-dotted border-[#c9c4bb] md:block"
+                    />
+                    <span className="flex shrink-0 items-center gap-1.5 text-xs text-[#6b6b6b]">
+                      <Clock className="h-3.5 w-3.5" />
+                      {getReadTime(post.content)} min
+                    </span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
       </section>
