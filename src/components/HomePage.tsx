@@ -1,5 +1,5 @@
 "use client";
-import PhotoStack from "@/components/PhotoStack";
+import PhotoTimeline from "@/components/PhotoTimeline";
 import Link from "next/link";
 import { FaEnvelope, FaFileAlt, FaGithub, FaLinkedin } from "react-icons/fa";
 import { SiGooglescholar } from "react-icons/si";
@@ -174,8 +174,8 @@ const HomePage = () => {
           </div>
         </section>
 
-        {/* Photos: one stack, click to browse all */}
-        <PhotoStack />
+        {/* Photos: timeline by year */}
+        <PhotoTimeline />
 
         {/* Research interests */}
         <section id="research" className={sectionClass}>
