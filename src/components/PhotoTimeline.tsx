@@ -33,23 +33,28 @@ function sortKeyFor(date?: string) {
   return year * 10000 + month * 100 + day;
 }
 
-const allPhotos: Photo[] = [...hackathonPhotos, ...academicEvents, ...communityEvents]
-  .filter((p) => timelinePhotoSet.has(p.image))
-  .map((p) => {
-    const year = p.date?.match(/\d{4}/)?.[0] ?? "Earlier";
-    // Pinned events jump to the top of their year.
-    const base = sortKeyFor(p.date);
-    const pin = pinnedEventTitles.has(p.title) ? Number(year) * 10000 + 9000 + (base % 10000) / 100 : 0;
-    return { ...p, event: p.title, year, sortKey: Math.max(base, pin) };
-  })
-  .sort((a, b) => b.sortKey - a.sortKey);
+function toPhoto(p: HackathonItem): Photo {
+  const year = p.date?.match(/\d{4}/)?.[0] ?? "Earlier";
+  // Pinned events jump to the top of their year.
+  const base = sortKeyFor(p.date);
+  const pin = pinnedEventTitles.has(p.title) ? Number(year) * 10000 + 9000 + (base % 10000) / 100 : 0;
+  return { ...p, event: p.title, year, sortKey: Math.max(base, pin) };
+}
+
+const everyPhoto = [...hackathonPhotos, ...academicEvents, ...communityEvents].map(toPhoto);
+const byNewest = (a: Photo, b: Photo) => b.sortKey - a.sortKey;
+
+// Featured photos show by default; the rest appear under "See more event photos".
+const featuredPhotos = everyPhoto.filter((p) => timelinePhotoSet.has(p.image)).sort(byNewest);
+const morePhotos = everyPhoto.filter((p) => !timelinePhotoSet.has(p.image)).sort(byNewest);
 
 type EventGroup = { key: string; title: string; meta: string; photos: { photo: Photo; index: number }[] };
 type YearGroup = { year: string; events: EventGroup[] };
 
-function buildYears(): YearGroup[] {
+function buildYears(list: Photo[], offset = 0): YearGroup[] {
   const years: YearGroup[] = [];
-  allPhotos.forEach((photo, index) => {
+  list.forEach((photo, i) => {
+    const index = offset + i;
     let y = years.find((g) => g.year === photo.year);
     if (!y) {
       y = { year: photo.year, events: [] };
@@ -74,13 +79,14 @@ function buildYears(): YearGroup[] {
   return years;
 }
 
-const RECENT_YEARS = 6; // number of year groups shown before "Show earlier years"
 const ff = "font-sans [font-feature-settings:'cv02','cv03','cv04','cv11']";
 
 export default function PhotoTimeline() {
-  const photos = allPhotos;
-  const years = useMemo(buildYears, []);
-  const [showAll, setShowAll] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+  const featuredYears = useMemo(() => buildYears(featuredPhotos), []);
+  const moreYears = useMemo(() => buildYears(morePhotos, featuredPhotos.length), []);
+  // Viewer steps through featured photos, plus the extra ones once they are shown.
+  const photos = useMemo(() => (showMore ? [...featuredPhotos, ...morePhotos] : featuredPhotos), [showMore]);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
@@ -107,26 +113,14 @@ export default function PhotoTimeline() {
   }, [open, prev, next]);
 
   const current = photos[index];
-  const visibleYears = showAll ? years : years.slice(0, RECENT_YEARS);
-  const hidden = years.slice(RECENT_YEARS);
-  const hiddenRange =
-    hidden.length > 0
-      ? `${hidden.filter((y) => y.year !== "Earlier").slice(-1)[0]?.year ?? ""}–${hidden[0].year}`
-      : "";
-
   const openAt = (i: number) => {
     setIndex(i);
     setOpen(true);
   };
 
-  return (
-    <section id="gallery" className="mb-16 scroll-mt-24">
-      <h2 className={`${ff} mb-8 text-sm font-medium text-[var(--editorial-muted)]`}>
-        Talks, events &amp; photos
-      </h2>
-
+  const renderYears = (list: YearGroup[]) => (
       <div className="space-y-14">
-        {visibleYears.map((y) => (
+        {list.map((y) => (
           <div key={y.year} className="grid gap-5 md:grid-cols-[7rem_1fr] md:gap-10">
             {/* Year stays visible while scrolling through its events */}
             <div className="md:sticky md:top-24 md:self-start">
@@ -180,16 +174,33 @@ export default function PhotoTimeline() {
           </div>
         ))}
       </div>
+  );
 
-      {hidden.length > 0 && (
-        <button
-          type="button"
-          onClick={() => setShowAll((v) => !v)}
-          aria-expanded={showAll}
-          className={`${ff} mt-10 text-[15px] text-[var(--editorial-accent)] md:ml-[8.5rem] underline decoration-[var(--editorial-accent)]/30 underline-offset-4 hover:opacity-70`}
-        >
-          {showAll ? "Show fewer years ↑" : `Show earlier years (${hiddenRange}) →`}
-        </button>
+  return (
+    <section id="gallery" className="mb-16 scroll-mt-24">
+      <h2 className={`${ff} mb-8 text-sm font-medium text-[var(--editorial-muted)]`}>
+        Talks, events &amp; photos
+      </h2>
+
+      {renderYears(featuredYears)}
+
+      {morePhotos.length > 0 && (
+        <>
+          {showMore && (
+            <div className="mt-16">
+              <h3 className={`${ff} mb-8 text-sm font-medium text-[var(--editorial-muted)]`}>More events</h3>
+              {renderYears(moreYears)}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowMore((v) => !v)}
+            aria-expanded={showMore}
+            className={`${ff} mt-10 text-[15px] text-[var(--editorial-accent)] underline decoration-[var(--editorial-accent)]/30 underline-offset-4 hover:opacity-70 md:ml-[11.55rem]`}
+          >
+            {showMore ? "Show fewer photos ↑" : `See more event photos (${morePhotos.length}) →`}
+          </button>
+        </>
       )}
 
       {/* Full-screen viewer */}
