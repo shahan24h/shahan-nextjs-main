@@ -27,6 +27,7 @@ const conferencePapers = [
     venue: "IDeaS 2026",
     venueHref: "https://www.cmu.edu/ideas-social-cybersecurity/events/ideas-conferences/index.html",
     details: "Carnegie Mellon University · October 12–14, 2026",
+    award: "Best Paper Award",
     preprint: "https://arxiv.org/abs/2609.05704",
   },
   {
@@ -75,6 +76,13 @@ const projects = [
     href: "https://www.opendatabd.com",
     label: "Visit",
     external: true,
+  },
+  {
+    name: "MechanicBD",
+    desc: "A startup business in Bangladesh offering on-demand household repair services. Customers get a price before work starts, a certified technician visits for electrical, plumbing, and sanitation jobs, and payment is made after the fix.",
+    href: "",
+    label: "",
+    external: false,
   },
 ];
 
@@ -141,6 +149,11 @@ const HomePage = () => {
             {conferencePapers.map((paper) => (
               <article key={paper.title}>
                 <h3 className={itemTitle}>{paper.title}</h3>
+                {"award" in paper && (
+                  <p className={`${ff} mt-1 inline-block rounded-full bg-[var(--editorial-accent)]/10 px-2.5 py-0.5 text-[13px] font-semibold text-[var(--editorial-accent)]`}>
+                    {paper.award}
+                  </p>
+                )}
                 <p className={itemMeta}>
                   {paper.status}{" "}
                   <a href={paper.venueHref} target="_blank" rel="noopener noreferrer" className={linkClass}>
@@ -161,44 +174,21 @@ const HomePage = () => {
           </div>
         </section>
 
-        {/* Working papers */}
-        <section className={sectionClass}>
-          <h2 className={headingClass}>Current working projects</h2>
-          <div className="space-y-5">
+        {/* Current projects: working papers + ongoing (full list on /project) */}
+        <section id="projects" className={sectionClass}>
+          <h2 className={headingClass}>Current projects</h2>
+          <div className="space-y-6">
             {workingPapers.map((paper) => (
               <article key={paper.title}>
                 <h3 className={itemTitle}>{paper.title}</h3>
                 <p className={itemMeta}>{paper.note}</p>
               </article>
             ))}
-          </div>
-        </section>
-
-        {/* Photos: timeline by year */}
-        <PhotoTimeline />
-
-        {/* Research interests */}
-        <section id="research" className={sectionClass}>
-          <h2 className={headingClass}>Research interests</h2>
-          <ul className="space-y-1.5">
-            {focusAreas.map((area) => (
-              <li key={area} className={bodyText}>
-                {area}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-
-        {/* Ongoing projects (full list on /project) */}
-        <section id="projects" className={sectionClass}>
-          <h2 className={headingClass}>Ongoing projects</h2>
-          <div className="space-y-5">
             {projects.map((project) => (
               <article key={project.name}>
                 <h3 className={itemTitle}>{project.name}</h3>
                 <p className={`${ff} mt-1 text-[15px] leading-6 md:text-base md:leading-7 ${muted}`}>{project.desc}</p>
-                {project.external ? (
+                {!project.href ? null : project.external ? (
                   <a
                     href={project.href}
                     target="_blank"
@@ -219,6 +209,22 @@ const HomePage = () => {
             See all projects →
           </Link>
         </section>
+
+        {/* Photos: timeline by year */}
+        <PhotoTimeline />
+
+        {/* Research interests */}
+        <section id="research" className={sectionClass}>
+          <h2 className={headingClass}>Research interests</h2>
+          <ul className="space-y-1.5">
+            {focusAreas.map((area) => (
+              <li key={area} className={bodyText}>
+                {area}
+              </li>
+            ))}
+          </ul>
+        </section>
+
       </main>
     </div>
   );

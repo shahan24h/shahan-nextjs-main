@@ -42,6 +42,12 @@ const PROJECTS: Project[] = [
     result: 'Autonomous lead generation',
   },
   {
+    title: 'MechanicBD',
+    href: '',
+    type: 'Startup',
+    result: 'On-demand household repair services in Bangladesh',
+  },
+  {
     title: 'Austin Municipal Court Analytics',
     href: '/project/municipal-court-case-analysis-austin',
     type: 'Analytics',
@@ -73,14 +79,20 @@ export default function ProjectsPage() {
           {PROJECTS.map((p) => {
             const external = p.href.startsWith('http');
             return (
-              <li key={p.href}>
-                <Link
-                  href={p.href}
-                  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className={`${ff} text-base font-medium leading-7 text-[var(--editorial-ink)] transition-opacity hover:opacity-70 md:text-lg [text-wrap:pretty]`}
-                >
-                  {p.title}
-                </Link>
+              <li key={p.title}>
+                {p.href ? (
+                  <Link
+                    href={p.href}
+                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className={`${ff} text-base font-medium leading-7 text-[var(--editorial-ink)] transition-opacity hover:opacity-70 md:text-lg [text-wrap:pretty]`}
+                  >
+                    {p.title}
+                  </Link>
+                ) : (
+                  <span className={`${ff} text-base font-medium leading-7 text-[var(--editorial-ink)] md:text-lg`}>
+                    {p.title}
+                  </span>
+                )}
                 <p className={`${ff} mt-0.5 text-sm leading-6 text-[var(--editorial-muted)] md:text-[15px]`}>
                   {p.type} · {p.result}
                 </p>

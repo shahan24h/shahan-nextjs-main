@@ -8,6 +8,8 @@ import {
   academicEvents,
   communityEvents,
   hackathonPhotos,
+  pinnedEventTitles,
+  timelinePhotoSet,
   type HackathonItem,
 } from "@/data/events";
 
@@ -32,12 +34,14 @@ function sortKeyFor(date?: string) {
 }
 
 const allPhotos: Photo[] = [...hackathonPhotos, ...academicEvents, ...communityEvents]
-  .map((p) => ({
-    ...p,
-    event: p.title,
-    year: p.date?.match(/\d{4}/)?.[0] ?? "Earlier",
-    sortKey: sortKeyFor(p.date),
-  }))
+  .filter((p) => timelinePhotoSet.has(p.image))
+  .map((p) => {
+    const year = p.date?.match(/\d{4}/)?.[0] ?? "Earlier";
+    // Pinned events jump to the top of their year.
+    const base = sortKeyFor(p.date);
+    const pin = pinnedEventTitles.has(p.title) ? Number(year) * 10000 + 9000 + (base % 10000) / 100 : 0;
+    return { ...p, event: p.title, year, sortKey: Math.max(base, pin) };
+  })
   .sort((a, b) => b.sortKey - a.sortKey);
 
 type EventGroup = { key: string; title: string; meta: string; photos: { photo: Photo; index: number }[] };
@@ -70,7 +74,7 @@ function buildYears(): YearGroup[] {
   return years;
 }
 
-const RECENT_YEARS = 2; // number of year groups shown before "Show earlier years"
+const RECENT_YEARS = 6; // number of year groups shown before "Show earlier years"
 const ff = "font-sans [font-feature-settings:'cv02','cv03','cv04','cv11']";
 
 export default function PhotoTimeline() {
@@ -117,45 +121,62 @@ export default function PhotoTimeline() {
 
   return (
     <section id="gallery" className="mb-16 scroll-mt-24">
-      <h2 className={`${ff} mb-6 text-sm font-medium text-[var(--editorial-muted)]`}>
+      <h2 className={`${ff} mb-8 text-sm font-medium text-[var(--editorial-muted)]`}>
         Talks, events &amp; photos
       </h2>
 
-      <div className="space-y-10">
+      <div className="space-y-14">
         {visibleYears.map((y) => (
-          <div key={y.year} className="grid gap-4 md:grid-cols-[5rem_1fr] md:gap-8">
-            <p className={`${ff} text-lg font-semibold text-[var(--editorial-ink)] md:pt-0.5`}>{y.year}</p>
-            <div className="space-y-7">
+          <div key={y.year} className="grid gap-5 md:grid-cols-[7rem_1fr] md:gap-10">
+            {/* Year stays visible while scrolling through its events */}
+            <div className="md:sticky md:top-24 md:self-start">
+              <p className={`${ff} text-2xl font-semibold tracking-tight text-[var(--editorial-ink)] md:text-3xl`}>
+                {y.year}
+              </p>
+              <p className={`${ff} mt-1 text-[13px] text-[var(--editorial-muted)]`}>
+                {y.events.length} {y.events.length === 1 ? "event" : "events"}
+              </p>
+            </div>
+
+            {/* Events on a vertical line */}
+            <ol className="relative space-y-10 border-l border-[var(--editorial-border)] pl-6 md:pl-8">
               {y.events.map((ev) => (
-                <div key={ev.key}>
-                  <p className={`${ff} text-base font-medium leading-6 text-[var(--editorial-ink)] md:text-[17px]`}>
+                <li key={ev.key} className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[29px] top-2 h-2.5 w-2.5 rounded-full bg-[var(--editorial-accent)] ring-4 ring-[var(--editorial-bg)] md:-left-[37px]"
+                  />
+                  <p className={`${ff} text-lg font-semibold leading-7 text-[var(--editorial-ink)] md:text-xl`}>
                     {ev.title}
                   </p>
                   {ev.meta && (
-                    <p className={`${ff} mt-0.5 text-sm leading-6 text-[var(--editorial-muted)]`}>{ev.meta}</p>
+                    <p className={`${ff} mt-1 text-[15px] leading-6 text-[var(--editorial-muted)] md:text-base md:leading-7`}>
+                      {ev.meta}
+                    </p>
                   )}
-                  <div className="mt-2.5 flex flex-wrap gap-2">
+                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {ev.photos.map(({ photo, index: i }) => (
                       <button
                         key={photo.image}
                         type="button"
                         onClick={() => openAt(i)}
                         aria-label={`Open photo: ${photo.title}, ${photo.activity}`}
-                        className="group relative h-20 w-28 overflow-hidden rounded bg-black/5 md:h-24 md:w-32"
+                        className="group relative aspect-[4/3] overflow-hidden rounded-md bg-black/5 ring-1 ring-black/5"
                       >
                         <Image
                           src={photo.image}
                           alt=""
                           fill
-                          sizes="128px"
-                          className={`object-cover ${photo.position ?? ""} transition-transform duration-300 group-hover:scale-105`}
+                          sizes="(max-width: 640px) 100vw, 460px"
+                          className={`object-cover ${photo.position ?? ""} transition-transform duration-500 group-hover:scale-105`}
                         />
+                        <span className="pointer-events-none absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
                       </button>
                     ))}
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         ))}
       </div>
@@ -165,7 +186,7 @@ export default function PhotoTimeline() {
           type="button"
           onClick={() => setShowAll((v) => !v)}
           aria-expanded={showAll}
-          className={`${ff} mt-8 text-sm text-[var(--editorial-accent)] underline decoration-[var(--editorial-accent)]/30 underline-offset-4 hover:opacity-70`}
+          className={`${ff} mt-10 text-[15px] text-[var(--editorial-accent)] md:ml-[8.5rem] underline decoration-[var(--editorial-accent)]/30 underline-offset-4 hover:opacity-70`}
         >
           {showAll ? "Show fewer years ↑" : `Show earlier years (${hiddenRange}) →`}
         </button>

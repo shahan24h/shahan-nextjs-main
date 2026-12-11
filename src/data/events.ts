@@ -273,3 +273,19 @@ export const hackathonPhotos: HackathonItem[] = [
     position: "object-[center_35%]",
   },
 ];
+
+// Photos shown in the home page timeline for now (strongest for PhD applications).
+// Everything else stays above so it can be added back by listing its image here.
+export const timelinePhotoSet = new Set([
+  "/some-events/academic/cmu-ideas-best-paper-award-2026.jpeg",
+  "/some-events/academic/cmu-ideas-paper-presentation-2026.jpg",
+  "/some-events/academic/sicss-chicago-2026.jpg",
+  "/hackathons/mit-policy-hackathon-2026-presenting.jpg",
+  "/some-events/academic/montclair-student-research-symposium-2024.jpg",
+  "/some-events/social/bangladesh-ict-policy-presentation-2015.jpg",
+  "/some-events/social/teachers-programming-training-2018.jpg",
+  "/some-events/social/school-python-scratch-program-2019.jpg",
+]);
+
+// Events listed first within their year, regardless of date.
+export const pinnedEventTitles = new Set(["IDeaS Conference 2026"]);
