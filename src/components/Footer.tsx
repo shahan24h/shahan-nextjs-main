@@ -5,7 +5,7 @@ const Footer = () => {
 
   return (
     <footer className="w-full bg-[var(--editorial-bg)]">
-      <div className="mx-auto flex w-full max-w-[880px] flex-col items-start justify-between gap-3 px-6 pb-12 pt-6 md:flex-row md:items-center md:px-10">
+      <div className="mx-auto flex w-full max-w-[1080px] flex-col items-start justify-between gap-3 px-6 pb-12 pt-6 md:flex-row md:items-center md:px-10">
         <p className="font-sans text-[13px] text-[var(--editorial-muted)]">
           &copy; {currentYear} Shahan Ahmed
         </p>

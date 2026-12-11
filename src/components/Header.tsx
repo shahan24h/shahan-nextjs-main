@@ -51,10 +51,10 @@ const Header = () => {
   return (
     <>
       <header className="sticky top-0 z-50 w-full bg-[var(--editorial-header-bg)] backdrop-blur-md">
-        <nav className="mx-auto flex w-full max-w-[880px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-5 md:px-10">
+        <nav className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-5 md:px-10">
           <Link
             href="/"
-            className="font-sans text-[15px] font-semibold text-[var(--editorial-ink)]"
+            className="font-sans text-base font-semibold text-[var(--editorial-ink)]"
           >
             Shahan Ahmed
           </Link>
@@ -66,7 +66,7 @@ const Header = () => {
                 <Link
                   key={item.id}
                   href={isHome ? `#${item.id}` : `/#${item.id}`}
-                  className={`font-sans text-sm transition-colors ${
+                  className={`font-sans text-sm md:text-[15px] transition-colors ${
                     isActive
                       ? 'text-[var(--editorial-ink)]'
                       : 'text-[var(--editorial-muted)] hover:text-[var(--editorial-ink)]'
@@ -78,7 +78,7 @@ const Header = () => {
             })}
             <Link
               href="/blog"
-              className={`font-sans text-sm transition-colors ${
+              className={`font-sans text-sm md:text-[15px] transition-colors ${
                 pathname.startsWith('/blog')
                   ? 'text-[var(--editorial-ink)]'
                   : 'text-[var(--editorial-muted)] hover:text-[var(--editorial-ink)]'
@@ -88,7 +88,7 @@ const Header = () => {
             </Link>
             <Link
               href="/contact"
-              className={`font-sans text-sm transition-colors ${
+              className={`font-sans text-sm md:text-[15px] transition-colors ${
                 pathname.startsWith('/contact')
                   ? 'text-[var(--editorial-ink)]'
                   : 'text-[var(--editorial-muted)] hover:text-[var(--editorial-ink)]'
@@ -119,7 +119,7 @@ const Header = () => {
             <button
               onClick={toggleTheme}
               aria-label="Toggle dark mode"
-              className="font-sans text-sm text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-ink)]"
+              className="font-sans text-sm md:text-[15px] text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-ink)]"
             >
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>

@@ -352,7 +352,7 @@ export default function EventsCarousel() {
         </h2>
 
         <div
-          className="group relative max-w-[600px]"
+          className="group relative max-w-[720px]"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}

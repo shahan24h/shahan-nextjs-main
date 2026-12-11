@@ -111,11 +111,11 @@ const ff = "font-sans [font-feature-settings:'cv02','cv03','cv04','cv11']";
 const ink = "text-[var(--editorial-ink)]";
 const muted = "text-[var(--editorial-muted)]";
 
-const sectionClass = "mb-14";
-const headingClass = `${ff} mb-5 text-[13px] font-medium ${muted}`;
-const itemTitle = `${ff} text-base font-medium leading-6 [text-wrap:pretty] ${ink}`;
-const itemMeta = `${ff} mt-0.5 text-sm leading-6 ${muted}`;
-const bodyText = `${ff} text-base leading-7 ${ink}`;
+const sectionClass = "mb-16";
+const headingClass = `${ff} mb-5 text-sm font-medium ${muted}`;
+const itemTitle = `${ff} text-base font-medium leading-7 md:text-lg [text-wrap:pretty] ${ink}`;
+const itemMeta = `${ff} mt-0.5 text-sm leading-6 md:text-[15px] ${muted}`;
+const bodyText = `${ff} text-base leading-7 md:text-[17px] ${ink}`;
 const linkClass =
   "text-[var(--editorial-accent)] underline decoration-[var(--editorial-accent)]/30 underline-offset-4 transition-opacity hover:opacity-70";
 const iconLinkClass = `${muted} transition-colors hover:text-[var(--editorial-accent)]`;
@@ -123,15 +123,15 @@ const iconLinkClass = `${muted} transition-colors hover:text-[var(--editorial-ac
 const HomePage = () => {
   return (
     <div className="min-h-screen bg-[var(--editorial-bg)]">
-      <main className="mx-auto w-full max-w-[880px] px-6 pb-24 pt-16 md:px-10">
+      <main className="mx-auto w-full max-w-[1080px] px-6 pb-24 pt-16 md:px-10">
         {/* Intro */}
         <section id="about" className={sectionClass}>
-          <h1 className={`${ff} text-2xl font-semibold ${ink}`}>Shahan Ahmed</h1>
-          <p className={`${ff} mt-1 text-sm ${muted}`}>
+          <h1 className={`${ff} text-2xl font-semibold md:text-[32px] md:leading-10 ${ink}`}>Shahan Ahmed</h1>
+          <p className={`${ff} mt-1 text-sm md:text-base ${muted}`}>
             Computational Social Science · Data-Centric AI and World Models · Complex Systems
           </p>
 
-          <p className={`${bodyText} mt-8 text-[17px]`}>
+          <p className={`${ff} mt-8 max-w-[860px] text-[17px] leading-8 md:text-xl md:leading-9 ${ink}`}>
             My research draws on sociology, political science, computational social science, and social
             network analysis to study complex social systems and public policy. I am increasingly focused
             on integrating data from multiple sources to develop multidimensional datasets for world models.
@@ -149,11 +149,11 @@ const HomePage = () => {
                   title={label}
                   className={iconLinkClass}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-[22px] w-[22px]" />
                 </a>
               ) : (
                 <Link key={label} href={href} aria-label={label} title={label} className={iconLinkClass}>
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-[22px] w-[22px]" />
                 </Link>
               )
             )}
@@ -220,7 +220,7 @@ const HomePage = () => {
               <article key={study.title}>
                 <h3 className={itemTitle}>{study.title}</h3>
                 <p className={itemMeta}>{study.meta}</p>
-                <p className={`${ff} mt-1.5 text-[15px] leading-6 ${muted}`}>{study.desc}</p>
+                <p className={`${ff} mt-1.5 text-[15px] leading-6 md:text-base md:leading-7 ${muted}`}>{study.desc}</p>
                 <Link href={study.href} className={`${ff} mt-1 inline-block text-sm ${linkClass}`}>
                   View results →
                 </Link>
@@ -238,7 +238,7 @@ const HomePage = () => {
             {projects.map((project) => (
               <article key={project.name}>
                 <h3 className={itemTitle}>{project.name}</h3>
-                <p className={`${ff} mt-1 text-[15px] leading-6 ${muted}`}>{project.desc}</p>
+                <p className={`${ff} mt-1 text-[15px] leading-6 md:text-base md:leading-7 ${muted}`}>{project.desc}</p>
                 {project.external ? (
                   <a
                     href={project.href}
