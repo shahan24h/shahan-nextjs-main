@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, BookOpen, CircleChevronRight, Clock, Search } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { getAllBlogPosts, getAllBlogTags } from '@/data/blogPosts';
 
 export const metadata = {
@@ -15,10 +14,11 @@ function getDisplayTitle(title: string) {
   return title === OLD_OCR_TITLE ? UPDATED_OCR_TITLE : title;
 }
 
-function getReadTime(content: string) {
-  const wordCount = content.trim().split(/\s+/).length;
-  return Math.max(1, Math.round(wordCount / 200));
-}
+// Shared with the home page so the blog matches its typography.
+const linkClass =
+  'text-[var(--editorial-accent)] underline decoration-[var(--editorial-accent)]/40 underline-offset-4 transition-opacity hover:opacity-70';
+
+const featureSettings = "[font-feature-settings:'cv02','cv03','cv04','cv11']";
 
 export default async function BlogPage({
   searchParams,
@@ -29,193 +29,105 @@ export default async function BlogPage({
   const posts = getAllBlogPosts();
   const allTags = getAllBlogTags();
   const filtered = activeTag ? posts.filter((p) => p.tags.includes(activeTag)) : posts;
-  const latestPost = posts[0];
 
   return (
-    <main className="min-h-screen bg-[#f2f1ee] text-[#031b35]">
-      {/* Journal masthead */}
-      <section className="bg-[#061a33] px-6 pt-20 pb-16 text-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-8">
-          <div>
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.34em] text-[#c8d3df]">
-              Shahan Ahmed / Research & Technical Writing
-            </p>
-            <h1 className="font-serif text-5xl font-light uppercase tracking-[0.18em] text-white md:text-6xl lg:text-7xl">
-              Field Notes
-            </h1>
-          </div>
+    <div className="min-h-screen bg-[var(--editorial-bg)]">
+      <div className="mx-auto max-w-[800px] px-5 pb-16 pt-14 md:px-0">
+        <h1
+          className={`mb-1 font-sans text-[32px] font-bold leading-[40px] text-[var(--editorial-ink)] ${featureSettings}`}
+        >
+          Blog
+        </h1>
+        <p
+          className={`font-sans text-[13px] font-medium uppercase tracking-[0.08em] text-[var(--editorial-muted)] ${featureSettings}`}
+        >
+          Research &amp; Technical Writing
+        </p>
+      </div>
 
-          <div className="relative hidden h-24 w-28 md:block" aria-hidden="true">
-            <div className="absolute right-0 top-0 h-20 w-20 rotate-45 border border-white/40 bg-white/10" />
-            <div className="absolute right-7 top-7 h-14 w-14 rotate-45 bg-white/25" />
-            <div className="absolute right-10 top-10 h-6 w-6 bg-white" />
-          </div>
-        </div>
-      </section>
+      <main className="mx-auto max-w-[800px] px-5 pb-24 md:px-0">
+        <section className="mb-16">
+          <p className={`mb-6 font-sans text-xl leading-8 text-[var(--editorial-ink)] ${featureSettings}`}>
+            A working notebook for applied machine learning, OCR document intelligence, healthcare
+            analytics, data cleaning, and research systems: what worked, what failed, and what the
+            data showed.
+          </p>
+          <p className={`font-sans text-sm text-[var(--editorial-muted)] ${featureSettings}`}>
+            {posts.length} articles &middot; {allTags.length} topics
+          </p>
+        </section>
 
-      {/* Journal navigation */}
-      <nav className="border-b border-[#d8d4cc] bg-white/90 shadow-sm backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
-          <div className="flex overflow-x-auto text-sm font-semibold text-[#031b35]">
-            <Link href="/blog" className="border-r border-[#e4e0d7] px-5 py-4 hover:bg-[#f2f1ee]">
-              Articles
-            </Link>
-            <Link href="/case-studies" className="border-r border-[#e4e0d7] px-5 py-4 hover:bg-[#f2f1ee]">
-              Case Studies
-            </Link>
-            <Link href="/research" className="border-r border-[#e4e0d7] px-5 py-4 hover:bg-[#f2f1ee]">
-              Research
-            </Link>
-            <Link href="/project" className="border-r border-[#e4e0d7] px-5 py-4 hover:bg-[#f2f1ee]">
-              Projects
-            </Link>
-            <Link href="/contact" className="px-5 py-4 hover:bg-[#f2f1ee]">
-              Contact
-            </Link>
-          </div>
-          <Search className="hidden h-5 w-5 text-[#031b35] md:block" />
-        </div>
-      </nav>
+        <hr className="mb-16 border-t border-[var(--editorial-border)]" />
 
-      <section className="mx-auto max-w-6xl px-6 py-14">
-        {/* Editorial introduction */}
-        <div className="grid gap-12 lg:grid-cols-[1fr_22rem] lg:items-start">
-          <div className="max-w-3xl">
-            <h2 className="font-serif text-4xl font-normal leading-tight tracking-wide text-[#a00034] md:text-5xl">
-              From the Writer
-            </h2>
-            <p className="mt-7 max-w-2xl text-lg leading-9 text-[#031b35]">
-              This blog is a working notebook for applied machine learning, OCR document intelligence,
-              healthcare analytics, data cleaning, and research systems. The focus is practical:
-              what worked, what failed, what the metrics showed, and what the data taught me.
-            </p>
-            {latestPost && (
-              <Link
-                href={`/blog/${latestPost.slug}`}
-                className="mt-8 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-[#a00034] hover:text-[#6e0024]"
-              >
-                Latest article
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
-          </div>
-
-          <aside className="bg-white p-8 shadow-sm">
-            <h3 className="mb-6 font-serif text-3xl font-normal text-[#031b35]">About this blog</h3>
-            <div className="space-y-3 text-base font-semibold text-[#031b35]">
-              <Link href="/blog" className="flex items-center gap-3 hover:text-[#a00034]">
-                <CircleChevronRight className="h-4 w-4 fill-[#031b35] text-white" />
-                Purpose
-              </Link>
-              <Link href="/blog" className="flex items-center gap-3 text-[#a00034] hover:text-[#6e0024]">
-                <CircleChevronRight className="h-4 w-4 fill-[#a00034] text-white" />
-                Articles and technical notes
-              </Link>
-              <Link href="/research" className="flex items-center gap-3 hover:text-[#a00034]">
-                <CircleChevronRight className="h-4 w-4 fill-[#031b35] text-white" />
-                Research
-              </Link>
-              <Link href="/case-studies" className="flex items-center gap-3 hover:text-[#a00034]">
-                <CircleChevronRight className="h-4 w-4 fill-[#031b35] text-white" />
-                Case studies
-              </Link>
-            </div>
-            <div className="mt-8 border-t border-[#e4e0d7] pt-6">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#6b6b6b]">
-                Index
-              </p>
-              <p className="mt-2 text-sm leading-6 text-[#34475a]">
-                {posts.length} articles · {allTags.length} topics
-              </p>
-            </div>
-          </aside>
-        </div>
-
-        {/* Topic filters */}
-        {allTags.length > 0 && (
-          <div className="mt-14 border-y border-[#d8d4cc] py-5">
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/blog"
-                className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-                  !activeTag
-                    ? 'border-[#031b35] bg-[#031b35] text-white'
-                    : 'border-[#c9c4bb] bg-white text-[#031b35] hover:border-[#a00034] hover:text-[#a00034]'
-                }`}
-              >
-                All articles
-              </Link>
-              {allTags.map((t) => (
-                <Link
-                  key={t}
-                  href={activeTag === t ? '/blog' : `/blog?tag=${encodeURIComponent(t)}`}
-                  className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-                    activeTag === t
-                      ? 'border-[#a00034] bg-[#a00034] text-white'
-                      : 'border-[#c9c4bb] bg-white text-[#031b35] hover:border-[#a00034] hover:text-[#a00034]'
-                  }`}
-                >
-                  {t}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Article list */}
-        <section className="mt-12">
-          <div className="mb-6 flex items-end justify-between gap-6">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#6b6b6b]">
-                Articles
-              </p>
-              <h2 className="mt-2 font-serif text-4xl font-normal text-[#031b35]">
-                {activeTag ? activeTag : 'Recent writing'}
-              </h2>
-            </div>
-            <span className="font-serif text-sm tracking-[0.15em] text-[#34475a]">
-              {filtered.length} result{filtered.length === 1 ? '' : 's'}
-            </span>
-          </div>
+        <section className="mb-16">
+          <h2
+            className={`mb-6 font-sans text-2xl font-semibold leading-8 text-[var(--editorial-ink)] ${featureSettings}`}
+          >
+            {activeTag ? activeTag : 'All Articles'}
+          </h2>
 
           {filtered.length === 0 ? (
-            <div className="bg-white px-8 py-16 text-center shadow-sm">
-              <BookOpen className="mx-auto mb-4 h-10 w-10 text-[#a59d91]" />
-              <h3 className="font-serif text-3xl text-[#031b35]">No articles in this topic</h3>
-              <p className="mt-2 text-[#34475a]">Try a different topic or view all articles.</p>
-            </div>
+            <p className={`font-sans text-lg leading-7 text-[var(--editorial-muted)] ${featureSettings}`}>
+              No articles in this topic.{' '}
+              <Link href="/blog" className={linkClass}>
+                View all articles
+              </Link>
+            </p>
           ) : (
-            <ul className="divide-y divide-[#e4e0d7] border-y border-[#d8d4cc] bg-white/60">
+            <div className="flex flex-col gap-6">
               {filtered.map((post) => (
-                <li key={post._id}>
-                  <Link
-                    href={`/blog/${post.slug}`}
-                    className="group flex items-baseline gap-4 px-3 py-4 transition-colors hover:bg-white md:gap-6 md:px-5"
+                <article key={post._id}>
+                  <h3
+                    className={`mb-1 font-sans text-xl font-bold text-[var(--editorial-ink)] ${featureSettings}`}
                   >
-                    <time
-                      dateTime={post.publishDate || post.createdAt}
-                      className="w-20 shrink-0 text-sm font-semibold tabular-nums text-[#6b6b6b] md:w-24"
-                    >
-                      {format(new Date(post.publishDate || post.createdAt), 'MMM yyyy')}
-                    </time>
-                    <span className="min-w-0 flex-1 truncate font-serif text-lg text-[#031b35] transition-colors group-hover:text-[#a00034] md:text-xl">
+                    <Link href={`/blog/${post.slug}`} className="transition-opacity hover:opacity-70">
                       {getDisplayTitle(post.title)}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="hidden flex-1 translate-y-[-0.3rem] border-b border-dotted border-[#c9c4bb] md:block"
-                    />
-                    <span className="flex shrink-0 items-center gap-1.5 text-xs text-[#6b6b6b]">
-                      <Clock className="h-3.5 w-3.5" />
-                      {getReadTime(post.content)} min
-                    </span>
-                  </Link>
-                </li>
+                    </Link>
+                  </h3>
+
+                  <div
+                    className={`font-sans text-[13px] text-[var(--editorial-muted)] ${featureSettings}`}
+                  >
+                    {format(parseISO(post.publishDate || post.createdAt), 'MMMM d, yyyy')}
+                  </div>
+                </article>
               ))}
-            </ul>
+            </div>
           )}
         </section>
-      </section>
-    </main>
+
+        {allTags.length > 0 && (
+          <>
+            <hr className="mb-16 border-t border-[var(--editorial-border)]" />
+            <section>
+              <h2
+                className={`mb-6 font-sans text-2xl font-semibold leading-8 text-[var(--editorial-ink)] ${featureSettings}`}
+              >
+                Topics
+              </h2>
+              <div className={`flex flex-wrap gap-x-4 gap-y-2 font-sans text-sm ${featureSettings}`}>
+                <Link
+                  href="/blog"
+                  className={!activeTag ? 'font-semibold text-[var(--editorial-ink)]' : linkClass}
+                >
+                  All
+                </Link>
+                {allTags.map((t) => (
+                  <span key={t} className="flex items-center gap-4">
+                    <span className="text-[var(--editorial-border)]">&bull;</span>
+                    <Link
+                      href={activeTag === t ? '/blog' : `/blog?tag=${encodeURIComponent(t)}`}
+                      className={activeTag === t ? 'font-semibold text-[var(--editorial-ink)]' : linkClass}
+                    >
+                      {t}
+                    </Link>
+                  </span>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+    </div>
   );
 }
