@@ -2,13 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
-import {
-  AvailabilityConfig,
-  defaultAvailability,
-  generateTimeSlots,
-  getAvailabilityConfig,
-  isDateAvailable,
-} from '@/lib/availability';
+import { AvailabilityConfig, defaultAvailability, getAvailabilityConfig } from '@/lib/availability';
+import { bookableSlots } from '@/lib/bookingTime';
 
 // Inline booking calendar for the Contact page.
 // Uses the same /api/availability settings (dashboard → Availability) and
@@ -77,17 +72,13 @@ export default function BookingCalendar() {
     return cells;
   }, [month]);
 
+  // Slots are New York times; only ones the server will accept are offered.
   const slots = useMemo(
-    () => (selectedDate ? generateTimeSlots(selectedDate, config) : []),
+    () => (selectedDate ? bookableSlots(toDateKey(selectedDate), config) : []),
     [selectedDate, config]
   );
 
-  const isOpen = (d: Date) => {
-    // Check the day at midday so lead-time and UTC date conversions line up.
-    const midday = new Date(d);
-    midday.setHours(12, 0, 0, 0);
-    return isDateAvailable(midday, config) && !config.blackoutDates.includes(toDateKey(d));
-  };
+  const isOpen = (d: Date) => bookableSlots(toDateKey(d), config).length > 0;
 
   const thisMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   const canGoBack = month > thisMonth;

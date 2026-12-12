@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/db';
 import Appointment from '@/models/Appointment';
 import { verifyAccessToken } from '@/lib/auth';
-import { sendAppointmentConfirmationEmail } from '@/lib/email';
+import { sendAppointmentStatusEmail } from '@/lib/email';
 
 /**
  * GET /api/appointments/[id]
@@ -108,7 +108,8 @@ export async function PUT(
     }
 
     // Update status and set timestamp
-    if (status && status !== appointment.status) {
+    const statusChanged = Boolean(status && status !== appointment.status);
+    if (statusChanged) {
       appointment.status = status;
       
       // Set appropriate timestamp
@@ -128,19 +129,20 @@ export async function PUT(
 
     await appointment.save();
 
-    // Send confirmation email if status changed to confirmed
-    if (status === 'confirmed' && appointment.status === 'confirmed') {
+    // Let the visitor know when their request is confirmed or declined
+    if (statusChanged && (appointment.status === 'confirmed' || appointment.status === 'rejected')) {
       try {
-        await sendAppointmentConfirmationEmail({
+        await sendAppointmentStatusEmail({
           name: appointment.name,
           email: appointment.email,
           startTime: appointment.startTime,
           endTime: appointment.endTime,
           timezone: appointment.timezone,
-          topic: appointment.topic
+          topic: appointment.topic,
+          status: appointment.status,
         });
       } catch (emailError) {
-        console.error('Failed to send confirmation email:', emailError);
+        console.error('Failed to send status email:', emailError);
         // Don't fail the request if email fails
       }
     }

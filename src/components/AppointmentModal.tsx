@@ -3,7 +3,12 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Calendar, Clock, User, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
-import { generateTimeSlots, isDateAvailable, defaultAvailability } from '@/lib/availability';
+import { AvailabilityConfig, defaultAvailability, getAvailabilityConfig } from '@/lib/availability';
+import { bookableSlots } from '@/lib/bookingTime';
+
+// Calendar date → "YYYY-MM-DD" without any UTC shift.
+const dateKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 interface AppointmentModalProps {
   isOpen: boolean;
@@ -34,10 +39,16 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
   // Get current month
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [mounted, setMounted] = useState(false);
+  // Same availability the server checks bookings against (Dashboard → Availability).
+  const [config, setConfig] = useState<AvailabilityConfig>(defaultAvailability);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (isOpen) getAvailabilityConfig().then(setConfig);
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -76,17 +87,16 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
   useEffect(() => {
     if (selectedDate && step === 'time') {
       loadBookedSlots();
-      const slots = generateTimeSlots(selectedDate, defaultAvailability);
-      setAvailableSlots(slots);
+      setAvailableSlots(bookableSlots(dateKey(selectedDate), config));
     }
-  }, [selectedDate, step]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selectedDate, step, config]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadBookedSlots = async () => {
     if (!selectedDate) return;
     
     setLoading(true);
     try {
-      const dateStr = selectedDate.toISOString().split('T')[0];
+      const dateStr = dateKey(selectedDate);
       const response = await fetch(`/api/appointments?date=${dateStr}`);
       if (response.ok) {
         const data = await response.json();
@@ -100,7 +110,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
   };
 
   const handleDateSelect = (date: Date) => {
-    if (isDateAvailable(date, defaultAvailability)) {
+    if (bookableSlots(dateKey(date), config).length > 0) {
       setSelectedDate(date);
       setStep('time');
       setSelectedTime('');
@@ -133,7 +143,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
     }
 
     try {
-      const dateStr = selectedDate.toISOString().split('T')[0];
+      const dateStr = dateKey(selectedDate);
       const response = await fetch('/api/appointments', {
         method: 'POST',
         headers: {
@@ -317,10 +327,10 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                       if (!date) {
                         return <div key={idx}></div>;
                       }
-                      const dateStr = date.toISOString().split('T')[0];
-                      const isAvailable = isDateAvailable(date, defaultAvailability);
-                      const isSelected = selectedDate?.toISOString().split('T')[0] === dateStr;
-                      const isToday = dateStr === new Date().toISOString().split('T')[0];
+                      const dateStr = dateKey(date);
+                      const isAvailable = bookableSlots(dateStr, config).length > 0;
+                      const isSelected = selectedDate ? dateKey(selectedDate) === dateStr : false;
+                      const isToday = dateStr === dateKey(new Date());
                       const isPast = date < new Date();
 
                       return (
@@ -355,6 +365,7 @@ export default function AppointmentModal({ isOpen, onClose }: AppointmentModalPr
                   {selectedDate && (
                     <p className="text-gray-600 mb-6">
                       {selectedDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                      <span className="block text-sm text-gray-500">Times shown in Eastern Time (ET)</span>
                     </p>
                   )}
 

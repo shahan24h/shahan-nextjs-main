@@ -2,13 +2,27 @@ import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/db';
 import Appointment from '@/models/Appointment';
 import { sendAppointmentEmail, sendAppointmentConfirmationEmail } from '@/lib/email';
-import { isDateAvailable, generateTimeSlots, getAvailabilityConfig } from '@/lib/availability';
+import { getAvailabilityConfig } from '@/lib/availability';
+import {
+  BUSINESS_TZ,
+  bookableSlots,
+  businessDayRange,
+  businessTimeToInstant,
+  instantToBusinessTime,
+  isDateKey,
+  isTimeKey,
+  safeTimeZone,
+  scheduledSlots,
+} from '@/lib/bookingTime';
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rateLimit';
 
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting
-    const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
+    const ip =
+      request.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
+      request.headers.get('x-real-ip') ||
+      'unknown';
     const rateLimitKey = `${ip}:appointments`;
     const rateLimitResult = checkRateLimit(rateLimitKey, RATE_LIMITS.contact);
     
@@ -33,7 +47,17 @@ export async function POST(request: NextRequest) {
     }
 
     // Validation
-    if (!name || !email || !topic || !date || !time || !timezone) {
+    if (
+      typeof name !== 'string' ||
+      typeof email !== 'string' ||
+      typeof topic !== 'string' ||
+      (details !== undefined && details !== null && typeof details !== 'string') ||
+      !name.trim() ||
+      !email.trim() ||
+      !topic.trim() ||
+      !date ||
+      !time
+    ) {
       return NextResponse.json(
         { message: 'All required fields must be provided' },
         { status: 400 }
@@ -73,9 +97,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Parse and validate date/time
-    const appointmentDate = new Date(`${date}T${time}`);
-    if (isNaN(appointmentDate.getTime())) {
+    // Date and time are a New York calendar date and wall-clock time
+    // (e.g. "2026-12-14" and "09:30"), exactly as shown on the calendar.
+    if (!isDateKey(date) || !isTimeKey(time)) {
       return NextResponse.json(
         { message: 'Invalid date or time format' },
         { status: 400 }
@@ -85,36 +109,30 @@ export async function POST(request: NextRequest) {
     // Get current availability configuration from database
     const availabilityConfig = await getAvailabilityConfig();
 
-    // Check if date is available
-    if (!isDateAvailable(appointmentDate, availabilityConfig)) {
-      return NextResponse.json(
-        { message: 'Selected date is not available for booking' },
-        { status: 400 }
-      );
-    }
-
-    // Check if time slot is valid
-    const availableSlots = generateTimeSlots(new Date(date), availabilityConfig);
-    if (!availableSlots.includes(time)) {
+    // The time must be on the schedule for that day…
+    if (!scheduledSlots(date, availabilityConfig).includes(time)) {
       return NextResponse.json(
         { message: 'Selected time slot is not available' },
         { status: 400 }
       );
     }
 
-    // Calculate end time using configured slot duration
-    const endTime = new Date(appointmentDate);
-    endTime.setMinutes(endTime.getMinutes() + availabilityConfig.slotDuration);
+    // …and still inside the booking window (lead time / how far ahead).
+    if (!bookableSlots(date, availabilityConfig).includes(time)) {
+      return NextResponse.json(
+        { message: 'This time is too soon or too far ahead to book. Please pick another time.' },
+        { status: 400 }
+      );
+    }
+
+    const appointmentDate = businessTimeToInstant(date, time);
+    const endTime = new Date(appointmentDate.getTime() + availabilityConfig.slotDuration * 60 * 1000);
 
     // Check for overlapping appointments
     const overlapping = await Appointment.findOne({
       status: { $in: ['pending', 'confirmed'] },
-      $or: [
-        {
-          startTime: { $lt: endTime },
-          endTime: { $gt: appointmentDate }
-        }
-      ]
+      startTime: { $lt: endTime },
+      endTime: { $gt: appointmentDate },
     });
 
     if (overlapping) {
@@ -124,15 +142,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check daily appointment limit
-    const dayStart = new Date(appointmentDate);
-    dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(appointmentDate);
-    dayEnd.setHours(23, 59, 59, 999);
-
+    // Check daily appointment limit (New York calendar day)
+    const { start: dayStart, end: dayEnd } = businessDayRange(date);
     const dayAppointments = await Appointment.countDocuments({
       status: { $in: ['pending', 'confirmed'] },
-      startTime: { $gte: dayStart, $lte: dayEnd }
+      startTime: { $gte: dayStart, $lt: dayEnd },
     });
 
     if (dayAppointments >= availabilityConfig.maxAppointmentsPerDay) {
@@ -154,7 +168,7 @@ export async function POST(request: NextRequest) {
       details: details ? details.trim() : '',
       startTime: appointmentDate,
       endTime: endTime,
-      timezone: timezone,
+      timezone: safeTimeZone(timezone),
       status: 'pending',
       ipAddress,
       userAgent
@@ -301,27 +315,24 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Get booked slots for the date
-    const dateObj = new Date(date);
-    const dayStart = new Date(dateObj);
-    dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(dateObj);
-    dayEnd.setHours(23, 59, 59, 999);
+    if (!isDateKey(date)) {
+      return NextResponse.json(
+        { message: 'Date must be in YYYY-MM-DD format' },
+        { status: 400 }
+      );
+    }
 
-    // Get current availability configuration
-    const availabilityConfig = await getAvailabilityConfig();
+    // Booked slots on this New York calendar day, as "HH:MM" New York times.
+    const { start: dayStart, end: dayEnd } = businessDayRange(date);
 
     const bookedAppointments = await Appointment.find({
       status: { $in: ['pending', 'confirmed'] },
-      startTime: { $gte: dayStart, $lte: dayEnd }
+      startTime: { $gte: dayStart, $lt: dayEnd },
     }).select('startTime endTime');
 
-    const bookedSlots = bookedAppointments.map(apt => {
-      const start = new Date(apt.startTime);
-      return `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`;
-    });
+    const bookedSlots = bookedAppointments.map((apt) => instantToBusinessTime(new Date(apt.startTime)).time);
 
-    return NextResponse.json({ bookedSlots }, { status: 200 });
+    return NextResponse.json({ bookedSlots, timezone: BUSINESS_TZ }, { status: 200 });
 
   } catch (error) {
     console.error('Error fetching appointments:', error);
