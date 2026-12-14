@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Calendar, LayoutDashboard, LogOut } from 'lucide-react';
+import { Calendar, LayoutDashboard, LogOut, Moon, Sun } from 'lucide-react';
 import AppointmentModal from './AppointmentModal';
 
 const SECTION_IDS = ['about', 'research', 'publications', 'projects'];
@@ -127,11 +127,13 @@ const Header = () => {
             ) : null}
 
             <button
+              type="button"
               onClick={toggleTheme}
-              aria-label="Toggle dark mode"
-              className="font-sans text-sm md:text-[15px] text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-ink)]"
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              className="-m-1.5 rounded-full p-1.5 text-[var(--editorial-muted)] transition-colors hover:bg-[var(--editorial-chip)] hover:text-[var(--editorial-ink)]"
             >
-              {theme === 'dark' ? 'Light' : 'Dark'}
+              {theme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
             </button>
           </div>
         </nav>
