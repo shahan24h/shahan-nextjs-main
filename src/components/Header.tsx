@@ -87,6 +87,16 @@ const Header = () => {
               Blog
             </Link>
             <Link
+              href="/lens"
+              className={`font-sans text-sm md:text-[15px] transition-colors ${
+                pathname.startsWith('/lens')
+                  ? 'text-[var(--editorial-ink)]'
+                  : 'text-[var(--editorial-muted)] hover:text-[var(--editorial-ink)]'
+              }`}
+            >
+              Lens
+            </Link>
+            <Link
               href="/contact"
               className={`font-sans text-sm md:text-[15px] transition-colors ${
                 pathname.startsWith('/contact')
