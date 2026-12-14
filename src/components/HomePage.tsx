@@ -80,9 +80,9 @@ const projects = [
   {
     name: "MechanicBD",
     desc: "A startup business in Bangladesh offering on-demand household repair services. Customers get a price before work starts, a certified technician visits for electrical, plumbing, and sanitation jobs, and payment is made after the fix.",
-    href: "",
-    label: "",
-    external: false,
+    href: "https://www.mechanicbdsyl.com/",
+    label: "Visit",
+    external: true,
   },
 ];
 

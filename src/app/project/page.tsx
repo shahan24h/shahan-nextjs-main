@@ -43,7 +43,7 @@ const PROJECTS: Project[] = [
   },
   {
     title: 'MechanicBD',
-    href: '',
+    href: 'https://www.mechanicbdsyl.com/',
     type: 'Startup',
     result: 'On-demand household repair services in Bangladesh',
   },
