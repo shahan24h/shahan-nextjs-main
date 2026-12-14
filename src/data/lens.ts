@@ -14,11 +14,28 @@ export type LensPhoto = {
   place?: string;
   date?: string;
   story?: string;
+  /** Optional video; `src` is then its still/poster image. */
+  video?: string;
 };
 
 export const lensCategories: LensCategory[] = ['Nature', 'Structure', 'Historic', 'Street', 'Art'];
 
 export const lensPhotos: LensPhoto[] = [
+  {
+    src: '/lens/whiteface-in-winter.jpg',
+    width: 2400,
+    height: 1351,
+    title: 'Whiteface in Winter',
+    category: 'Nature',
+    place: 'Whiteface Mountain, Adirondacks, New York',
+  },
+  {
+    src: '/lens/bear-in-the-snow.jpg',
+    width: 1512,
+    height: 2016,
+    title: 'Bear in the Snow',
+    category: 'Art',
+  },
   {
     src: '/lens/mural-live-like-lisa.jpg',
     width: 2016,
@@ -26,6 +43,14 @@ export const lensPhotos: LensPhoto[] = [
     title: 'Live Like Lisa',
     category: 'Art',
     story: 'A mural signed by Damien Mitchell, 2021.',
+  },
+  {
+    src: '/lens/under-the-el.jpg',
+    width: 1512,
+    height: 2016,
+    title: 'Under the El',
+    category: 'Street',
+    place: 'Westchester Avenue, The Bronx, New York',
   },
   {
     src: '/lens/night-facades.jpg',
@@ -136,6 +161,13 @@ export const lensPhotos: LensPhoto[] = [
     title: 'A Face on the Brick',
     category: 'Art',
     story: 'A mural by Damien Mitchell, photographed on a winter evening.',
+  },
+  {
+    src: '/lens/stone-and-shadow.jpg',
+    width: 1512,
+    height: 2016,
+    title: 'Stone and Shadow',
+    category: 'Historic',
   },
   {
     src: '/lens/street-sunset-wires.jpg',
@@ -253,5 +285,78 @@ export const lensPhotos: LensPhoto[] = [
     height: 1512,
     title: 'Clock Dome at Night',
     category: 'Historic',
+  },
+  {
+    src: '/lens/paterson-great-falls-poster.jpg',
+    width: 1080,
+    height: 1920,
+    title: 'Great Falls',
+    category: 'Nature',
+    place: 'Paterson Great Falls, Paterson, New Jersey',
+    video: '/lens/paterson-great-falls.mp4',
+  },
+  {
+    src: '/lens/figures-in-white.jpg',
+    width: 2016,
+    height: 1512,
+    title: 'Figures in White',
+    category: 'Art',
+  },
+  {
+    src: '/lens/george-washington-bridge.jpg',
+    width: 1512,
+    height: 2016,
+    title: 'George Washington Bridge',
+    category: 'Structure',
+    place: 'New York City',
+  },
+  {
+    src: '/lens/stone-cat-rose-garden.jpg',
+    width: 1512,
+    height: 2016,
+    title: 'Stone Cat in the Rose Garden',
+    category: 'Art',
+  },
+  {
+    src: '/lens/pilings-at-dusk.jpg',
+    width: 2016,
+    height: 1512,
+    title: 'Pilings at Dusk',
+    category: 'Nature',
+  },
+  {
+    src: '/lens/storm-over-the-terminal.jpg',
+    width: 2016,
+    height: 1512,
+    title: 'Storm Clearing Over the Terminal',
+    category: 'Structure',
+  },
+  {
+    src: '/lens/gate-c5.jpg',
+    width: 2400,
+    height: 1350,
+    title: 'Gate C5',
+    category: 'Structure',
+  },
+  {
+    src: '/lens/river-from-the-bluff.jpg',
+    width: 1512,
+    height: 2016,
+    title: 'River from the Bluff',
+    category: 'Nature',
+  },
+  {
+    src: '/lens/open-water.jpg',
+    width: 2016,
+    height: 1512,
+    title: 'Open Water',
+    category: 'Nature',
+  },
+  {
+    src: '/lens/porch-and-power-lines.jpg',
+    width: 1512,
+    height: 2016,
+    title: 'Porch and Power Lines',
+    category: 'Street',
   },
 ];

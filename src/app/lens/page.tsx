@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { lensCategories, lensPhotos, type LensCategory } from '@/data/lens';
 
 const ff = "font-sans [font-feature-settings:'cv02','cv03','cv04','cv11']";
@@ -91,29 +91,41 @@ export default function LensPage() {
         {/* Photos keep their own shape: columns instead of a cropped grid */}
         <div className="mt-8 columns-1 gap-5 sm:columns-2 lg:columns-3">
           {photos.map((p, i) => (
-            <figure key={p.src} className="mb-7 break-inside-avoid">
+            <figure key={p.src} className="mb-5 break-inside-avoid">
               <button
                 type="button"
                 onClick={() => setOpenIndex(i)}
-                aria-label={`Open photo: ${p.title}`}
-                className="group block w-full overflow-hidden rounded-md bg-black/5"
+                aria-label={`${p.video ? 'Play video' : 'Open photo'}: ${p.title}`}
+                className="group block w-full overflow-hidden rounded-md bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--editorial-accent)]"
               >
-                <Image
-                  src={p.src}
-                  alt={p.title}
-                  width={p.width}
-                  height={p.height}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
-                  quality={85}
-                  className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.02]"
-                />
+                <span className="relative block">
+                  <Image
+                    src={p.src}
+                    alt={p.title}
+                    width={p.width}
+                    height={p.height}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
+                    quality={85}
+                    className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                  {/* Title and details appear only on hover / keyboard focus */}
+                  <span
+                    className={`${ff} pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-4 pb-3 pt-12 text-left opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100`}
+                  >
+                    <span className="block text-[15px] font-medium leading-6 text-white">{p.title}</span>
+                    <span className="block text-[13px] leading-5 text-white/75">
+                      {[p.category, p.place, p.date].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                  {p.video && (
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/55 text-white ring-1 ring-white/30 backdrop-blur-sm">
+                        <Play className="ml-0.5 h-6 w-6 fill-white" />
+                      </span>
+                    </span>
+                  )}
+                </span>
               </button>
-              <figcaption className={`${ff} mt-2.5`}>
-                <p className="text-[15px] font-medium leading-6 text-[var(--editorial-ink)]">{p.title}</p>
-                <p className="text-[13px] leading-5 text-[var(--editorial-muted)]">
-                  {[p.category, p.place, p.date].filter(Boolean).join(' · ')}
-                </p>
-              </figcaption>
             </figure>
           ))}
         </div>
@@ -141,23 +153,38 @@ export default function LensPage() {
                 touchX.current = null;
               }}
             >
-              <Image
-                key={current.src}
-                src={current.src}
-                alt={current.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 75vw"
-                quality={90}
-                priority
-                className="object-contain p-3 md:p-6"
-              />
+              {current.video ? (
+                <video
+                  key={current.video}
+                  src={current.video}
+                  poster={current.src}
+                  controls
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  className="absolute inset-0 h-full w-full object-contain p-3 md:p-6"
+                />
+              ) : (
+                <Image
+                  key={current.src}
+                  src={current.src}
+                  alt={current.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 75vw"
+                  quality={90}
+                  priority
+                  className="object-contain p-3 md:p-6"
+                />
+              )}
               {photos.length > 1 && (
                 <>
                   <button
                     type="button"
                     onClick={prev}
                     aria-label="Previous photo"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-3 ring-1 ring-white/20 backdrop-blur-sm hover:bg-black/80"
+                    className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/60 p-3 ring-1 ring-white/20 backdrop-blur-sm hover:bg-black/80"
                   >
                     <ChevronLeft className="h-6 w-6" />
                   </button>
@@ -165,7 +192,7 @@ export default function LensPage() {
                     type="button"
                     onClick={next}
                     aria-label="Next photo"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-3 ring-1 ring-white/20 backdrop-blur-sm hover:bg-black/80"
+                    className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/60 p-3 ring-1 ring-white/20 backdrop-blur-sm hover:bg-black/80"
                   >
                     <ChevronRight className="h-6 w-6" />
                   </button>
