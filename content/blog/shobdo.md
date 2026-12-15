@@ -1,7 +1,9 @@
 ---
-title: shobdo
+title: নিশ্বব্দ রাতের সমীকরণ-বিংহামটন
 date: '2026-12-15'
-tags: []
+tags:
+  - স্মৃতিকথা
+  - গল্প
 excerpt: ''
 draft: true
 ---
