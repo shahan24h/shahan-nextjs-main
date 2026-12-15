@@ -142,9 +142,9 @@ const HomePage = () => {
           </div>
         </section>
 
-        {/* Conference papers */}
+        {/* Recent research work */}
         <section id="publications" className={sectionClass}>
-          <h2 className={headingClass}>Conference papers</h2>
+          <h2 className={headingClass}>Recent research work</h2>
           <div className="space-y-6">
             {conferencePapers.map((paper) => (
               <article key={paper.title}>
