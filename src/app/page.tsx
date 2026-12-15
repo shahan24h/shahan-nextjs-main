@@ -4,9 +4,16 @@ import { defaultSEO } from '@/lib/seo';
 
 export const metadata = generateMetadata({
   title: 'Shahan Ahmed',
-  description: 'Shahan Ahmed is a Data Scientist and Machine Learning Engineer specializing in NLP, Healthcare Analytics, and Adversarial ML. Portfolio showcasing ML projects, research, and data science solutions. Based in New York, USA.',
+  description: 'Shahan Ahmed is a computational social scientist in New York, using NLP and network analysis to study healthcare, demography, and public policy.',
   keywords: [
     'Shahan Ahmed',
+    'Shahan Ahmed Computational Social Science',
+    'Computational Social Science',
+    'Healthcare',
+    'Demography',
+    'Public Policy',
+    'Social Network Analysis',
+    'World Models',
     'Shahan Ahmed Data Scientist',
     'Shahan Ahmed ML Engineer',
     'Shahan Ahmed New York',

@@ -18,7 +18,7 @@ const inter = Inter({
 
 export const metadata: Metadata = genMeta({
   title: 'Shahan Ahmed',
-  description: 'Data Scientist and Machine Learning Engineer specializing in NLP, Healthcare Analytics, and Adversarial ML. Portfolio showcasing ML projects, research, and data science solutions. Based in New York, USA.',
+  description: 'Shahan Ahmed is a computational social scientist in New York, using NLP and network analysis to study healthcare, demography, and public policy.',
   keywords: [
     'Data Scientist',
     'Machine Learning Engineer',
