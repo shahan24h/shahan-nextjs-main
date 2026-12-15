@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { apiClient } from '@/lib/api';
 import { Loader2 } from 'lucide-react';
 import { FaEnvelope, FaGithub, FaLinkedin } from 'react-icons/fa';
-import BookingCalendar from '@/components/BookingCalendar';
+import CalBooking from '@/components/CalBooking';
 
 const featureSettings = "[font-feature-settings:'cv02','cv03','cv04','cv11']";
 
@@ -36,8 +35,14 @@ const ContactPage = () => {
     setError(false);
 
     try {
-      const response = (await apiClient.sendContact(formData)) as { message: string };
-      setMessage(response.message);
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
+      if (!res.ok) throw new Error(data.message || 'Something went wrong. Please try again.');
+      setMessage(data.message || 'Message sent.');
       setFormData({ name: '', email: '', message: '', website: '' });
     } catch (err: unknown) {
       setError(true);
@@ -178,7 +183,7 @@ const ContactPage = () => {
           <p className={`mb-8 font-sans text-base leading-7 text-[var(--editorial-muted)] ${featureSettings}`}>
             Pick an open day and time for a short conversation about research, collaboration, or a project.
           </p>
-          <BookingCalendar />
+          <CalBooking />
         </section>
       </main>
     </div>

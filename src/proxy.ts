@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { verifyAccessToken } from './lib/auth';
 import { getRateLimitKey, checkRateLimit, RATE_LIMITS } from './lib/rateLimit';
 
 const isDev = process.env.NODE_ENV !== 'production';
@@ -18,19 +17,9 @@ export function proxy(request: NextRequest) {
     
     if (path === '/api/contact' && method === 'POST') {
       rateLimitConfig = RATE_LIMITS.contact;
-    } else if (
-      path.startsWith('/api/user/login') ||
-      path.startsWith('/api/user/register') ||
-      path.startsWith('/api/write/login')
-    ) {
+    } else if (path.startsWith('/api/write/login')) {
       rateLimitConfig = RATE_LIMITS.auth;
-    } else if (path.startsWith('/api/image/upload')) {
-      rateLimitConfig = RATE_LIMITS.upload;
-    } else if (method === 'GET') {
-      // Public GET endpoints
-      rateLimitConfig = RATE_LIMITS.publicAPI;
     } else {
-      // Other endpoints
       rateLimitConfig = RATE_LIMITS.publicAPI;
     }
 
@@ -64,40 +53,6 @@ export function proxy(request: NextRequest) {
       response.headers.set('X-RateLimit-Reset', result.resetTime.toString());
     }
   }
-
-  // Check authentication for API routes only (not dashboard pages)
-  if ((request.nextUrl.pathname.startsWith('/api/project/create') ||
-      (request.nextUrl.pathname.startsWith('/api/project/') && request.method !== 'GET')) &&
-      !request.nextUrl.pathname.startsWith('/api/project/route')) {
-    
-    const token = request.headers.get('authorization')?.replace('Bearer ', '');
-    
-    if (!token) {
-      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    }
-
-    const decoded = verifyAccessToken(token);
-    if (!decoded) {
-      return NextResponse.json({ message: 'Invalid token' }, { status: 401 });
-    }
-  }
-
-  // Protect contact GET endpoint - requires authentication
-  if (request.nextUrl.pathname === '/api/contact' && request.method === 'GET') {
-    const token = request.headers.get('authorization')?.replace('Bearer ', '');
-    
-    if (!token) {
-      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    }
-
-    const decoded = verifyAccessToken(token);
-    if (!decoded) {
-      return NextResponse.json({ message: 'Invalid token' }, { status: 401 });
-    }
-  }
-
-  // Dashboard routes are protected client-side via AuthContext
-  // Middleware cannot access localStorage, so we rely on client-side protection
 
   return response || NextResponse.next();
 }

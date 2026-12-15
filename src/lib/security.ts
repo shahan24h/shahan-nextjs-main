@@ -3,7 +3,6 @@
  */
 
 import { NextRequest } from 'next/server';
-import { verifyAccessToken } from './auth';
 
 // Get client IP address
 export function getClientIp(request: NextRequest): string {
@@ -16,33 +15,6 @@ export function getClientIp(request: NextRequest): string {
 // Get user agent
 export function getUserAgent(request: NextRequest): string {
   return request.headers.get('user-agent') || 'unknown';
-}
-
-// Verify authentication from request
-export function verifyAuth(request: NextRequest): {
-  valid: boolean;
-  userId?: string;
-  error?: string;
-} {
-  const authHeader = request.headers.get('authorization');
-  
-  if (!authHeader) {
-    return { valid: false, error: 'No authorization header' };
-  }
-  
-  const token = authHeader.replace('Bearer ', '').trim();
-  
-  if (!token) {
-    return { valid: false, error: 'No token provided' };
-  }
-  
-  const decoded = verifyAccessToken(token);
-  
-  if (!decoded) {
-    return { valid: false, error: 'Invalid or expired token' };
-  }
-  
-  return { valid: true, userId: decoded.userId };
 }
 
 // Check request size limit

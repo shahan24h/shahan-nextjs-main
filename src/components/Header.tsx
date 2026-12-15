@@ -1,12 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Calendar, LayoutDashboard, LogOut, Moon, Sun } from 'lucide-react';
-import AppointmentModal from './AppointmentModal';
+import { Calendar, Moon, Sun } from 'lucide-react';
 
 const SECTION_IDS = ['about', 'research', 'publications', 'projects'];
 
@@ -18,13 +16,11 @@ const NAV_ITEMS = [
 ];
 
 const Header = () => {
-  const { isLogin, isLoading, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const isHome = pathname === '/';
 
   const [active, setActive] = useState('about');
-  const [appointmentModalOpen, setAppointmentModalOpen] = useState(false);
 
   useEffect(() => {
     if (!isHome) return;
@@ -42,11 +38,6 @@ const Header = () => {
     return () => window.removeEventListener('scroll', onScroll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHome, active]);
-
-  const handleLogout = useCallback(() => {
-    logout();
-    window.location.reload();
-  }, [logout]);
 
   return (
     <>
@@ -107,25 +98,6 @@ const Header = () => {
               Contact
             </Link>
 
-            {!isLoading && isLogin ? (
-              <div className="flex items-center gap-x-4">
-                <Link
-                  href="/dashboard"
-                  className="flex items-center gap-1.5 font-sans text-sm text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-ink)]"
-                >
-                  <LayoutDashboard size={14} />
-                  Dashboard
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center gap-1.5 font-sans text-sm text-[var(--editorial-muted)] transition-colors hover:text-[var(--editorial-ink)]"
-                >
-                  <LogOut size={14} />
-                  Logout
-                </button>
-              </div>
-            ) : null}
-
             <button
               type="button"
               onClick={toggleTheme}
@@ -140,22 +112,18 @@ const Header = () => {
       </header>
 
       <div className="fixed bottom-8 right-8 z-50 group">
-        <button
-          onClick={() => setAppointmentModalOpen(true)}
-          aria-label="Talk to Me"
+        <Link
+          href="/contact#book"
+          aria-label="Book a brief talk"
           className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--editorial-ink)] text-[var(--editorial-bg)] transition-transform duration-200 hover:scale-110"
         >
           <Calendar size={20} />
-        </button>
+        </Link>
         <span className="absolute bottom-2 right-14 whitespace-nowrap rounded-lg border border-[var(--editorial-border)] bg-[var(--editorial-card)] px-2.5 py-1.5 font-sans text-xs font-medium text-[var(--editorial-ink)] opacity-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-100">
           Talk to Me
         </span>
       </div>
 
-      <AppointmentModal
-        isOpen={appointmentModalOpen}
-        onClose={() => setAppointmentModalOpen(false)}
-      />
     </>
   );
 };

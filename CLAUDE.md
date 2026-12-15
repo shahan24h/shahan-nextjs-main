@@ -15,66 +15,30 @@ No test suite is configured.
 
 ## Environment Variables
 
-Create `.env.local` with:
+Set in Vercel (and `.env.local` for local dev). There is **no database**.
 
 ```
-MONGODB_URI=
-SECRET_KEY_ACCESS_TOKEN=
-SECRET_KEY_REFRESH_TOKEN=
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-EMAIL_USER=
-EMAIL_PASS=
-NEXT_PUBLIC_API_URL=   # optional; defaults to window.location.origin/api
+EMAIL_USER=              # Gmail address; contact-form messages are emailed here
+EMAIL_PASS=              # Gmail app password
+BLOG_EDITOR_PASSWORD=    # password for the private /write editor
+GITHUB_TOKEN=            # fine-grained token, Contents read/write on this repo (used by /write)
+SECRET_KEY_ACCESS_TOKEN= # optional extra secret mixed into the /write session key
+NEXT_PUBLIC_CAL_LINK=    # optional; Cal.com "username/event" (else src/lib/booking.ts)
 ```
-
-Note: The README lists `JWT_SECRET` / `JWT_REFRESH_SECRET`, but `src/lib/auth.ts` reads `SECRET_KEY_ACCESS_TOKEN` / `SECRET_KEY_REFRESH_TOKEN`.
 
 ## Architecture
 
-This is a **Next.js App Router** portfolio site for Shahan Ahmed (Data Scientist / ML Engineer). It has a public-facing portfolio and a password-protected admin dashboard.
+Next.js App Router portfolio for Shahan Ahmed. Fully static content, no database (MongoDB, the admin dashboard, JWT login and Cloudinary uploads were removed in Dec 2026).
 
-### Key directories
-
-- `src/app/` — App Router pages and API routes
-  - `src/app/api/` — Backend API (MongoDB via Mongoose, JWT auth, Cloudinary uploads)
-  - `src/app/dashboard/` — Admin dashboard (projects, messages, appointments, availability)
-  - `src/app/project/` — Static project case-study pages (not DB-driven; each is a hand-written page)
-- `src/components/` — Shared React components; `src/components/dashboard/` for admin UI
-- `src/contexts/AuthContext.tsx` — Client-side auth state (JWT stored in `localStorage`)
-- `src/lib/` — Utilities: `db.ts` (singleton Mongoose connection), `auth.ts` (JWT sign/verify), `api.ts` (frontend `ApiClient` class), `security.ts` (request validation helpers), `validation.ts` (input length limits, sanitization, email/URL validators), `rateLimit.ts` (in-memory rate limiter), `availability.ts` (appointment scheduling config/logic, `America/New_York`), `seo.ts` (metadata factory), `email.ts` (Nodemailer), `cloudinary.ts`
-- `src/proxy.ts` — Edge middleware (matcher: `/api/:path*`). Applies `rateLimit.ts` limits (skipped in dev) and enforces JWT auth on non-GET `/api/project/*` and `GET /api/contact`. This is where API rate limiting and edge-level auth actually run. Dashboard *pages* (as opposed to their API routes) are not protected here — that guard is client-side only (see Authentication flow below).
-- `src/models/` — Mongoose schemas: `User`, `Project`, `Appointment`, `Availability`, `Contact`, `Blog`
-
-### Authentication flow
-
-- **Tokens:** 15-minute access token + 7-day refresh token, both JWT.
-- **Storage:** `localStorage` (not HTTP-only cookies). `AuthContext` reads them on mount.
-- **API calls:** `src/lib/api.ts` `ApiClient` attaches `Authorization: Bearer <token>` and auto-retries once on 401 using the refresh token.
-- **Route guard:** `src/app/dashboard/layout.tsx` checks `AuthContext` + `localStorage` and redirects to `/login` if unauthenticated.
-- **Server-side:** API routes call `verifyAuth(request)` from `src/lib/security.ts`, which decodes the JWT using `SECRET_KEY_ACCESS_TOKEN`.
-
-### Rate limiting
-
-`src/lib/rateLimit.ts` is a singleton in-memory limiter (resets between cold starts on Vercel). Limits are per IP+path. This is **not distributed** — for production multi-instance use, replace with Redis/Vercel KV.
-
-### Project content
-
-The portfolio projects shown on `/project/[slug]` pages are **static, hand-coded pages** (one file per case study), not loaded from the database. The `Project` Mongoose model and dashboard `/dashboard/projects` are for a separate dynamic projects list.
-
-### Blog content
-
-Same dual-system split as projects. The **public blog** (`/blog` and `/blog/[slug]`) is served entirely from **static data in `src/data/blogPosts.ts`** — not the database. Posts are markdown rendered with `react-markdown` + `remark-gfm` + `remark-math` + `rehype-katex` + `rehype-raw` (math via KaTeX; `katex` CSS must be loaded for equations to display). The `Blog` Mongoose model, `/api/blog`, and the `/dashboard/blog` editor (`BlogEditor.tsx`, TipTap/Slate) are a **separate dynamic system not wired to the public route**.
-
-### SEO
-
-`src/lib/seo.ts` exports `generateMetadata()` used in each page's `export const metadata`. `src/app/sitemap.ts` and `src/app/robots.ts` generate those files automatically. `src/components/StructuredData.tsx` adds JSON-LD.
-
-### Image uploads
-
-Images are uploaded to **Cloudinary** via `POST /api/image/upload` and stored as `{ url, public_id }` objects on the `Project` model. `next.config.ts` allows `res.cloudinary.com` as a remote image host.
+- **Blog:** Markdown files in `content/blog/*.md` (gray-matter frontmatter), read by `src/data/blogPosts.ts`. Rendered with `src/components/BlogMarkdown.tsx`. New posts are written at the private `/write` page (`src/app/write`, APIs in `src/app/api/write/*`, helpers `src/lib/blogEditor.ts`, `blogFormat.ts`, `blogShared.ts`), which commits Markdown to GitHub; Vercel redeploys.
+- **Contact:** `POST /api/contact` validates and emails the message via `src/lib/email.ts` (Nodemailer/Gmail). Nothing is stored.
+- **Booking:** Cal.com inline embed, `src/components/CalBooking.tsx`; link in `src/lib/booking.ts`.
+- **Lens:** `/lens`, data in `src/data/lens.ts`, assets in `public/lens/`.
+- **Events/photos:** `src/data/events.ts`, `src/components/PhotoTimeline.tsx`.
+- `src/proxy.ts` — Edge middleware on `/api/*`: in-memory rate limits (production only; not distributed).
+- `src/lib/seo.ts`, `src/app/sitemap.ts`, `src/app/robots.ts`, `src/components/StructuredData.tsx` — SEO.
+- `/project/[slug]` case studies are static hand-written pages.
 
 ### Deployment
 
-Deployed to Vercel (`vercel.json`). API functions run in `iad1` with a 30-second max duration. Security headers (CSP-lite, `X-Frame-Options: DENY`, etc.) are set at the Vercel edge for all `/api/*` routes.
+Vercel (`vercel.json`), API functions in `iad1`, 30s max duration, security headers on `/api/*`.

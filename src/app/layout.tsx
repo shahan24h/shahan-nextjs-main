@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import 'katex/dist/katex.min.css'
-import { AuthProvider } from '@/contexts/AuthContext'
 import { ThemeProvider } from '@/contexts/ThemeContext'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -64,13 +63,11 @@ export default function RootLayout({
         <ProfilePageSchema />
         <ProfessionalServiceSchema />
         <ThemeProvider>
-          <AuthProvider>
             <Header />
             <main>
               {children}
             </main>
             <Footer />
-          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
