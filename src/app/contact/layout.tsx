@@ -2,7 +2,7 @@ import { generateMetadata } from '@/lib/seo';
 import { defaultSEO } from '@/lib/seo';
 
 export const metadata = generateMetadata({
-  title: 'Contact Shahan Ahmed - Data Scientist & ML Engineer | New York, USA',
+  title: 'Contact | Shahan Ahmed',
   description: 'Get in touch with Shahan Ahmed, Data Scientist and Machine Learning Engineer based in New York, USA. Available for data science consulting, ML projects, and research collaborations.',
   keywords: [
     'Contact Data Scientist',

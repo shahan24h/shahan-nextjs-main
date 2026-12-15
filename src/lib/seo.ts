@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 
 const baseUrl = 'https://www.shahanahmed.com'
-const siteName = 'Shahan Ahmed - Data Scientist & ML Engineer'
+const siteName = 'Shahan Ahmed'
 const defaultDescription = 'Data Scientist and Machine Learning Engineer specializing in NLP, Healthcare Analytics, and Adversarial ML. Portfolio showcasing ML projects, research, and data science solutions. Based in New York, USA.'
 
 export interface SEOConfig {
@@ -45,9 +45,13 @@ export function generateMetadata(config: SEOConfig = {}): Metadata {
     author = 'Shahan Ahmed',
   } = config
 
-  const fullTitle = title 
-    ? `${title} | ${siteName}`
-    : siteName
+  // Add the name only when the page title doesn't already include it,
+  // so tabs never read "Shahan Ahmed … | Shahan Ahmed …".
+  const fullTitle = !title
+    ? siteName
+    : title.includes(siteName)
+      ? title
+      : `${title} | ${siteName}`
 
   return {
     metadataBase: new URL(baseUrl),
