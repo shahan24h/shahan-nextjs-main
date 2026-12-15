@@ -10,14 +10,11 @@ export function proxy(request: NextRequest) {
   // Rate limiting for API routes
   if (!isDev && request.nextUrl.pathname.startsWith('/api/')) {
     const path = request.nextUrl.pathname;
-    const method = request.method;
     
     // Determine rate limit based on endpoint
     let rateLimitConfig;
     
-    if (path === '/api/contact' && method === 'POST') {
-      rateLimitConfig = RATE_LIMITS.contact;
-    } else if (path.startsWith('/api/write/login')) {
+    if (path.startsWith('/api/write/login')) {
       rateLimitConfig = RATE_LIMITS.auth;
     } else {
       rateLimitConfig = RATE_LIMITS.publicAPI;

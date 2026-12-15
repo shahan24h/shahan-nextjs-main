@@ -18,8 +18,6 @@ No test suite is configured.
 Set in Vercel (and `.env.local` for local dev). There is **no database**.
 
 ```
-EMAIL_USER=              # Gmail address; contact-form messages are emailed here
-EMAIL_PASS=              # Gmail app password
 BLOG_EDITOR_PASSWORD=    # password for the private /write editor
 GITHUB_TOKEN=            # fine-grained token, Contents read/write on this repo (used by /write)
 SECRET_KEY_ACCESS_TOKEN= # optional extra secret mixed into the /write session key
@@ -31,7 +29,7 @@ NEXT_PUBLIC_CAL_LINK=    # optional; Cal.com "username/event" (else src/lib/book
 Next.js App Router portfolio for Shahan Ahmed. Fully static content, no database (MongoDB, the admin dashboard, JWT login and Cloudinary uploads were removed in Dec 2026).
 
 - **Blog:** Markdown files in `content/blog/*.md` (gray-matter frontmatter), read by `src/data/blogPosts.ts`. Rendered with `src/components/BlogMarkdown.tsx`. New posts are written at the private `/write` page (`src/app/write`, APIs in `src/app/api/write/*`, helpers `src/lib/blogEditor.ts`, `blogFormat.ts`, `blogShared.ts`), which commits Markdown to GitHub; Vercel redeploys.
-- **Contact:** `POST /api/contact` validates and emails the message via `src/lib/email.ts` (Nodemailer/Gmail). Nothing is stored.
+- **Contact:** `/contact` shows email/GitHub/LinkedIn links and the booking calendar. There is no message form.
 - **Booking:** Cal.com inline embed, `src/components/CalBooking.tsx`; link in `src/lib/booking.ts`.
 - **Lens:** `/lens`, data in `src/data/lens.ts`, assets in `public/lens/`.
 - **Events/photos:** `src/data/events.ts`, `src/components/PhotoTimeline.tsx`.

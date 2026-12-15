@@ -39,7 +39,7 @@ export default function CalBooking() {
   if (!CAL_LINK) {
     return (
       <p className="font-sans text-base leading-7 text-[var(--editorial-muted)]">
-        Online booking is coming soon. In the meantime, send me a message above and I&apos;ll suggest a time.
+        Online booking is coming soon. In the meantime, email me and I&apos;ll suggest a time.
       </p>
     );
   }
