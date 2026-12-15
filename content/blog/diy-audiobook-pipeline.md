@@ -131,3 +131,4 @@ If you want the scripts, reach out — happy to share.
 ---
 
 *Built with: Python, PyMuPDF, Tesseract OCR, pytesseract, requests, BeautifulSoup, edge-tts. Runtime: ~1 afternoon including the dead ends.*
+[I wrote this using generative AI. All the information such as context methods and strategies were give by me.]
