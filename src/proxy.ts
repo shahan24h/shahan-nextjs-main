@@ -18,7 +18,11 @@ export function proxy(request: NextRequest) {
     
     if (path === '/api/contact' && method === 'POST') {
       rateLimitConfig = RATE_LIMITS.contact;
-    } else if (path.startsWith('/api/user/login') || path.startsWith('/api/user/register')) {
+    } else if (
+      path.startsWith('/api/user/login') ||
+      path.startsWith('/api/user/register') ||
+      path.startsWith('/api/write/login')
+    ) {
       rateLimitConfig = RATE_LIMITS.auth;
     } else if (path.startsWith('/api/image/upload')) {
       rateLimitConfig = RATE_LIMITS.upload;
