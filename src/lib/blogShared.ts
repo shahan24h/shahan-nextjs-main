@@ -26,3 +26,14 @@ export function slugify(text: string) {
     .slice(0, LIMITS.slug)
     .replace(/-+$/g, '');
 }
+
+export const UNTITLED = 'Untitled draft';
+
+/** Web address for a post whose title has no Latin letters (or no title yet), e.g. post-20261216-2216. */
+export function fallbackSlug(now = new Date()) {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `post-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+}
+
+/** Placeholder addresses can still be renamed from the title before the post is first published. */
+export const isPlaceholderSlug = (slug: string) => /^post-\d{8}-\d{6}$/.test(slug);

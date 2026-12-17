@@ -1,9 +1,12 @@
 {
+  "ignoreCommand": "git log -1 --pretty=%s | grep -q '^Blog draft:' && exit 0 || exit 1",
   "buildCommand": "npm run build",
   "devCommand": "npm run dev",
   "installCommand": "npm install",
   "framework": "nextjs",
-  "regions": ["iad1"],
+  "regions": [
+    "iad1"
+  ],
   "functions": {
     "app/api/**/*.ts": {
       "maxDuration": 30
@@ -36,4 +39,4 @@
       ]
     }
   ]
-} 
+}

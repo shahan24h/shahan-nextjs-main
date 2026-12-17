@@ -2,7 +2,7 @@
 // Used by the public blog (reading) and the /write editor (publishing).
 
 import matter from 'gray-matter';
-import { LIMITS, isValidSlug, slugify } from './blogShared';
+import { LIMITS, UNTITLED, fallbackSlug, isValidSlug, slugify } from './blogShared';
 
 export { LIMITS, isValidSlug, slugify };
 
@@ -63,11 +63,14 @@ export function validatePostInput(body: unknown): { error: string } | { post: Po
   if (!body || typeof body !== 'object') return { error: 'Invalid request.' };
   const b = body as Record<string, unknown>;
 
-  const title = typeof b.title === 'string' ? b.title.trim() : '';
-  if (!title) return { error: 'Title is required.' };
+  const draft = b.draft === true;
+  // Drafts can be saved without a title; publishing needs one.
+  const rawTitle = typeof b.title === 'string' ? b.title.trim() : '';
+  if (!rawTitle && !draft) return { error: 'Add a title before publishing.' };
+  const title = rawTitle || UNTITLED;
   if (title.length > LIMITS.title) return { error: `Title must be under ${LIMITS.title} characters.` };
 
-  const slug = typeof b.slug === 'string' && b.slug ? b.slug : slugify(title);
+  const slug = typeof b.slug === 'string' && b.slug ? b.slug : slugify(title) || fallbackSlug();
   if (!isValidSlug(slug)) return { error: 'URL name may only use lowercase letters, numbers, and dashes.' };
 
   const excerpt = typeof b.excerpt === 'string' ? b.excerpt.trim() : '';
@@ -84,10 +87,10 @@ export function validatePostInput(body: unknown): { error: string } | { post: Po
   const date = typeof b.date === 'string' && DATE_RE.test(b.date) ? b.date : new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
 
   const content = typeof b.content === 'string' ? b.content.replace(/\r\n/g, '\n') : '';
-  if (!content.trim()) return { error: 'The post body is empty.' };
+  if (!content.trim() && !draft) return { error: 'Write something before publishing.' };
   if (content.length > LIMITS.content) return { error: 'The post is too long.' };
 
-  return { post: { title, slug, excerpt, tags, date, content, draft: b.draft === true } };
+  return { post: { title, slug, excerpt, tags, date, content, draft } };
 }
 
 /** Build the .md file text for a post. */

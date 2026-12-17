@@ -18,7 +18,7 @@ import {
   Sigma,
 } from 'lucide-react';
 import BlogMarkdown from '@/components/BlogMarkdown';
-import { LIMITS, slugify } from '@/lib/blogShared';
+import { LIMITS, fallbackSlug, isPlaceholderSlug, slugify } from '@/lib/blogShared';
 
 // Private editor at /write. Posts are saved as Markdown files on GitHub
 // (content/blog/<slug>.md); Vercel redeploys and the post goes live.
@@ -38,6 +38,7 @@ type Draft = {
 
 const ff = "font-sans [font-feature-settings:'cv02','cv03','cv04','cv11']";
 const LOCAL_KEY = 'blog-editor-unsaved';
+const AUTOSAVE_MS = 8000; // save a draft this long after you stop typing
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -161,14 +162,21 @@ function Editor({ github, onSignOut }: { github: boolean; onSignOut: () => void 
   const [listError, setListError] = useState('');
   const [doc, setDoc] = useState<Draft>(blank);
   const [saved, setSaved] = useState<string>(JSON.stringify(blank()));
-  const [busy, setBusy] = useState<'' | 'load' | 'draft' | 'publish'>('');
+  const [busy, setBusy] = useState<'' | 'load' | 'draft' | 'publish' | 'auto'>('');
+  const [autoSavedAt, setAutoSavedAt] = useState<string>('');
+  const [autoError, setAutoError] = useState('');
+  const placeholder = useRef(fallbackSlug());
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string; link?: string } | null>(null);
   const [view, setView] = useState<'write' | 'preview'>('write');
   const textRef = useRef<HTMLTextAreaElement>(null);
 
   const isExisting = Boolean(doc.sha);
   const dirty = JSON.stringify(doc) !== saved;
-  const slug = isExisting ? doc.slug : doc.slug || slugify(doc.title);
+  // New posts take their web address from the title; a title with no English letters (or no
+  // title yet) gets a dated address. A dated draft is renamed from its title when first published.
+  const titleSlug = slugify(doc.title);
+  const slug = isExisting ? doc.slug : doc.slug || titleSlug || placeholder.current;
+  const publishSlug = isExisting && doc.draft && isPlaceholderSlug(doc.slug) && titleSlug ? titleSlug : slug;
   const words = useMemo(() => (doc.content.trim() ? doc.content.trim().split(/\s+/).length : 0), [doc.content]);
 
   const loadList = useCallback(async () => {
@@ -214,16 +222,22 @@ function Editor({ github, onSignOut }: { github: boolean; onSignOut: () => void 
     return () => window.removeEventListener('beforeunload', warn);
   }, [doc, dirty]);
 
-  const set = (patch: Partial<Draft>) => setDoc((d) => ({ ...d, ...patch }));
+  const set = (patch: Partial<Draft>) => {
+    setAutoError('');
+    setDoc((d) => ({ ...d, ...patch }));
+  };
 
   const confirmDiscard = () => !dirty || window.confirm('You have unsaved changes. Discard them?');
 
   const newPost = () => {
     if (!confirmDiscard()) return;
     const b = blank();
+    placeholder.current = fallbackSlug();
     setDoc(b);
     setSaved(JSON.stringify(b));
     setNotice(null);
+    setAutoSavedAt('');
+    setAutoError('');
   };
 
   const openPost = async (s: string) => {
@@ -244,6 +258,8 @@ function Editor({ github, onSignOut }: { github: boolean; onSignOut: () => void 
       const loaded: Draft = { ...p, tags: p.tags.join(', ') };
       setDoc(loaded);
       setSaved(JSON.stringify(loaded));
+      setAutoSavedAt('');
+      setAutoError('');
     } catch (err) {
       setNotice({ kind: 'error', text: (err as Error).message });
     } finally {
@@ -251,43 +267,68 @@ function Editor({ github, onSignOut }: { github: boolean; onSignOut: () => void 
     }
   };
 
-  const save = async (publish: boolean) => {
-    if (!slug) {
-      setNotice({ kind: 'error', text: 'Add a title first.' });
+  const save = async (publish: boolean, auto = false) => {
+    if (publish && !doc.title.trim()) {
+      setNotice({ kind: 'error', text: 'Add a title before publishing. Drafts can be saved without one.' });
       return;
     }
-    setBusy(publish ? 'publish' : 'draft');
-    setNotice(null);
+    if (publish && !doc.content.trim()) {
+      setNotice({ kind: 'error', text: 'Write something before publishing.' });
+      return;
+    }
+    const snapshot = doc;
+    const target = publish ? publishSlug : slug;
+    const moving = target !== snapshot.slug && Boolean(snapshot.sha);
+    setBusy(auto ? 'auto' : publish ? 'publish' : 'draft');
+    if (!auto) setNotice(null);
     try {
-      const res = await api<{ sha: string; slug: string }>(`/api/write/posts/${slug}`, {
+      const res = await api<{ sha: string; slug: string; title: string }>(`/api/write/posts/${target}`, {
         method: 'PUT',
         body: JSON.stringify({
-          title: doc.title,
-          excerpt: doc.excerpt,
-          tags: doc.tags.split(',').map((t) => t.trim()).filter(Boolean),
-          date: doc.date,
-          content: doc.content,
+          title: snapshot.title,
+          excerpt: snapshot.excerpt,
+          tags: snapshot.tags.split(',').map((t) => t.trim()).filter(Boolean),
+          date: snapshot.date,
+          content: snapshot.content,
           draft: !publish,
-          sha: doc.sha,
+          wasPublished: Boolean(snapshot.sha) && !snapshot.draft,
+          ...(moving ? { previousSlug: snapshot.slug, previousSha: snapshot.sha } : { sha: snapshot.sha }),
         }),
       });
-      const next: Draft = { ...doc, slug: res.slug, sha: res.sha, draft: !publish };
-      setDoc(next);
-      setSaved(JSON.stringify(next));
-      setNotice(
-        publish
-          ? { kind: 'ok', text: 'Published. It will be live in about a minute, after the site redeploys.', link: `/blog/${res.slug}` }
-          : { kind: 'ok', text: 'Draft saved. Drafts are not shown on the blog.' }
-      );
+      const stamp = { slug: res.slug, sha: res.sha, draft: !publish };
+      // Keep anything typed while the save was in flight.
+      setDoc((d) => ({ ...d, ...stamp }));
+      setSaved(JSON.stringify({ ...snapshot, ...stamp }));
+      setAutoError('');
+      if (auto) {
+        setAutoSavedAt(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+      } else {
+        setNotice(
+          publish
+            ? { kind: 'ok', text: 'Published. It will be live in about a minute, after the site redeploys.', link: `/blog/${res.slug}` }
+            : { kind: 'ok', text: 'Draft saved. Drafts are not shown on the blog.' }
+        );
+      }
       loadList();
     } catch (err) {
       const e = err as Error & { status?: number };
       if (e.status === 401) onSignOut();
-      setNotice({ kind: 'error', text: e.message });
+      if (auto) setAutoError(e.message);
+      else setNotice({ kind: 'error', text: e.message });
     } finally {
       setBusy('');
     }
   };
+
+  // Auto-save drafts a few seconds after you stop typing. Published posts are never
+  // auto-saved (that would change the live post); they keep a copy in this browser instead.
+  const canAutoSave = github && dirty && doc.draft && Boolean(doc.title.trim() || doc.content.trim()) && !autoError;
+  useEffect(() => {
+    if (!canAutoSave || busy) return;
+    const t = window.setTimeout(() => save(false, true), AUTOSAVE_MS);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc, canAutoSave, busy]);
 
   const signOut = async () => {
     if (!confirmDiscard()) return;
@@ -403,8 +444,11 @@ function Editor({ github, onSignOut }: { github: boolean; onSignOut: () => void 
                 className="w-full border-0 bg-transparent px-0 text-3xl font-semibold text-[var(--editorial-ink)] placeholder:text-[var(--editorial-soft)] focus:outline-none"
               />
               <p className="mt-1 text-[13px] text-[var(--editorial-muted)]">
-                shahanahmed.com/blog/<span className="text-[var(--editorial-ink)]">{slug || 'your-post-title'}</span>
-                {isExisting && <span className="ml-1">(fixed after first save)</span>}
+                shahanahmed.com/blog/<span className="text-[var(--editorial-ink)]">{publishSlug}</span>
+                {isExisting && !doc.draft && <span className="ml-1">(fixed once published)</span>}
+                {!titleSlug && doc.draft && (
+                  <span className="ml-1">(add an English word to the title for a readable address)</span>
+                )}
               </p>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_170px]">
@@ -507,7 +551,21 @@ function Editor({ github, onSignOut }: { github: boolean; onSignOut: () => void 
                 </button>
                 <span className="text-[13px] text-[var(--editorial-muted)]">
                   {words} words · {Math.max(1, Math.round(words / 200))} min read
-                  {dirty ? ' · Unsaved changes' : doc.sha ? (doc.draft ? ' · Saved as draft' : ' · Published') : ''}
+                  {busy === 'auto'
+                    ? ' · Saving draft…'
+                    : autoError
+                      ? ` · Auto-save failed: ${autoError}`
+                      : dirty
+                        ? doc.draft
+                          ? ' · Auto-saves when you pause'
+                          : ' · Unsaved changes (click Update post)'
+                        : doc.sha
+                          ? doc.draft
+                            ? autoSavedAt
+                              ? ` · Draft saved automatically at ${autoSavedAt}`
+                              : ' · Saved as draft'
+                            : ' · Published'
+                          : ''}
                 </span>
               </div>
 

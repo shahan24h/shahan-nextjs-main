@@ -161,3 +161,15 @@ export async function writePostFile(slug: string, text: string, message: string,
   const data = (await res.json()) as { content: { sha: string } };
   return { sha: data.content.sha };
 }
+
+/** Delete a post file (used when a draft gets its final web address). */
+export async function deletePostFile(slug: string, sha: string, message: string) {
+  if (!isValidSlug(slug)) throw new GitHubError(400, 'Invalid post URL name.');
+  const res = await gh(`${BLOG_DIR}/${slug}.md`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, sha, branch: BRANCH }),
+  });
+  if (res.status === 404) return;
+  if (!res.ok) throw new GitHubError(502, 'Saved, but the old draft copy could not be removed.');
+}
